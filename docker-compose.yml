@@ -8,7 +8,8 @@ services:
       POSTGRES_USER: memex
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-memex_local}
       POSTGRES_DB: memex
-    ports: ['127.0.0.1:5432:5432']
+    # Host port is configurable for laptops that already run a Postgres on 5432.
+    ports: ['127.0.0.1:${POSTGRES_PORT:-5432}:5432']
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U memex -d memex']

@@ -6,7 +6,9 @@ Android first (Expo / React Native), backend in TypeScript.
 ```
 apps/
   api/      Fastify API + BullMQ worker (one package, two entry points)
-  mobile/   Expo app (add the starter here)
+  mobile/   Expo app (Expo Router), see apps/mobile/README.md
+packages/
+  shared/   Zod schemas used by both sides (error shape, /v1/health)
 docker-compose.yml   Postgres 16 + Redis 7 (+ API, worker, Caddy with --profile prod)
 Caddyfile            Automatic HTTPS in production
 ```
@@ -19,10 +21,10 @@ Needs Node 24 and Docker Desktop.
 # 1. Databases
 docker compose up -d                  # Postgres + Redis, bound to localhost only
 
-# 2. API
+# 2. API (npm workspaces: install once from the repo root)
+npm install
 cd apps/api
 cp .env.example .env
-npm install
 npm run dev                           # http://localhost:3000/v1/health
 
 # 3. Worker (second terminal)
@@ -35,9 +37,16 @@ npm run dev:worker                    # prints "[worker] ready", then a heartbea
 
 If it says `"degraded"`, a database isn't up: run `docker compose ps`.
 
+**Port 5432 already taken** (another Postgres on your laptop)? Create a root `.env` with
+`POSTGRES_PORT=5433` and use `localhost:5433` in `apps/api/.env`'s `DATABASE_URL`.
+Old Docker Compose versions (before about v2.20) also need `POSTGRES_PASSWORD=memex_local` and
+`DOMAIN=localhost` in that root `.env`, even without `--profile prod`.
+
+Before committing: `npm run typecheck`, `npm run lint` and `npm run format:check` from the root.
+
 ## Then
 
-- Push to a new **private** GitHub repo called `memex` (CI runs typecheck + build on every push).
+- Push to a new **private** GitHub repo called `memex` (CI: `api.yml` and `mobile.yml`, each runs only when its paths change).
 - Deploy to EC2: see [DEPLOY.md](DEPLOY.md).
 
 ## Conventions

@@ -26,7 +26,14 @@ const mobile = expo.map((c) => {
     ...c,
     settings: {
       ...c.settings,
-      'import/resolver': { ...rest, [tsResolver]: { project: 'apps/mobile/tsconfig.json' } },
+      'import/resolver': {
+        ...rest,
+        [tsResolver]: {
+          project: 'apps/mobile/tsconfig.json',
+          // Same as Metro and apps/mobile/tsconfig.json: @memex/shared resolves to its source.
+          conditionNames: ['react-native', 'types', 'import', 'require', 'default'],
+        },
+      },
     },
   };
 });

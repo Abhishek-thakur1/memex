@@ -28,7 +28,7 @@ services:
 
   api:
     profiles: [prod]
-    build: ./apps/api
+    build: { context: ., dockerfile: apps/api/Dockerfile }
     restart: unless-stopped
     environment: &appenv
       NODE_ENV: production
@@ -42,7 +42,7 @@ services:
 
   worker:
     profiles: [prod]
-    build: ./apps/api
+    build: { context: ., dockerfile: apps/api/Dockerfile }
     restart: unless-stopped
     command: ["node", "dist/worker.js"]
     environment: *appenv

@@ -3,16 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
+    "predev": "npm run build -w @memex/shared",
     "dev": "tsx watch --env-file=.env src/server.ts",
+    "predev:worker": "npm run build -w @memex/shared",
     "dev:worker": "tsx watch --env-file=.env src/worker.ts",
+    "prebuild": "npm run build -w @memex/shared",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "start:worker": "node dist/worker.js",
+    "pretypecheck": "npm run build -w @memex/shared",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@memex/shared": "0.1.0",
     "bullmq": "^6.9.0",
     "fastify": "^5.12.10",
     "ioredis": "^6.2.0",

@@ -1,0 +1,11 @@
+{
+  "name": "memex",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "build:shared": "npm run build -w @memex/shared",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

@@ -1,17 +1,28 @@
+# Build context is the repo root (see docker-compose.yml): the lockfile lives there.
 FROM node:24-alpine AS build
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY tsconfig.json ./
-COPY src ./src
-RUN npm run build && npm prune --omit=dev
+# npm ci checks the root lockfile against every workspace's package.json.
+COPY package.json package-lock.json ./
+COPY apps/api/package.json apps/api/
+COPY packages/shared/package.json packages/shared/
+RUN npm ci -w @memex/api -w @memex/shared --include-workspace-root=false
+COPY packages/shared/tsconfig.json packages/shared/
+COPY packages/shared/src packages/shared/src
+COPY apps/api/tsconfig.json apps/api/
+COPY apps/api/src apps/api/src
+RUN npm run build -w @memex/api \
+ && npm prune --omit=dev -w @memex/api -w @memex/shared --include-workspace-root=false
 
 FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/dist ./dist
+COPY --from=build /app/packages/shared/package.json packages/shared/
+COPY --from=build /app/packages/shared/dist packages/shared/dist
+COPY --from=build /app/apps/api/package.json apps/api/
+COPY --from=build /app/apps/api/dist apps/api/dist
+WORKDIR /app/apps/api
 USER node
 EXPOSE 3000
 CMD ["node", "dist/server.js"]

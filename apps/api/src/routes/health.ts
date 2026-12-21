@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { HealthResponse } from '@memex/shared';
 import { pingDb } from '../db.js';
 import { pingRedis } from '../redis.js';
 
@@ -12,11 +13,12 @@ export async function healthRoutes(app: FastifyInstance): Promise<void> {
   app.get('/health', async (_req, reply) => {
     const [db, redis] = await Promise.all([within(pingDb()), within(pingRedis())]);
     const ok = db && redis;
-    return reply.code(ok ? 200 : 503).send({
+    const body = HealthResponse.parse({
       status: ok ? 'ok' : 'degraded',
       db: db ? 'ok' : 'down',
       redis: redis ? 'ok' : 'down',
       time: new Date().toISOString(),
     });
+    return reply.code(ok ? 200 : 503).send(body);
   });
 }

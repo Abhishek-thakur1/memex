@@ -31,13 +31,19 @@ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 
 ## 3. Get the code on it
 
-Create a GitHub **deploy key** (read-only) for the private repo:
+The repo is public, so the server can clone over HTTPS with no key:
+
+```bash
+git clone https://github.com/Abhishek-thakur1/memex.git && cd memex
+```
+
+If you make the repo private later, add a read-only **deploy key** instead:
 
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/memex_deploy -N ""
 cat ~/.ssh/memex_deploy.pub     # GitHub repo → Settings → Deploy keys → Add (read-only)
 printf "Host github.com\n  IdentityFile ~/.ssh/memex_deploy\n" >> ~/.ssh/config
-git clone git@github.com:<you>/memex.git && cd memex
+git remote set-url origin git@github.com:Abhishek-thakur1/memex.git
 ```
 
 ## 4. Configure and start

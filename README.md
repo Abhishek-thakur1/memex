@@ -46,7 +46,8 @@ Before committing: `npm run typecheck`, `npm run lint` and `npm run format:check
 
 ## Then
 
-- Push to a new **private** GitHub repo called `memex` (CI: `api.yml` and `mobile.yml`, each runs only when its paths change).
+- The code is on GitHub at `Abhishek-thakur1/memex` (public). Never commit secrets: `.env`
+  files are gitignored, and production secrets live only in the server's `.env` (CI: `api.yml` and `mobile.yml`, each runs only when its paths change).
 - Deploy to EC2: see [DEPLOY.md](DEPLOY.md).
 
 ## Conventions

@@ -1,0 +1,27 @@
+name: API
+on:
+  push:
+    paths: &paths
+      - 'apps/api/**'
+      - 'packages/shared/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'eslint.config.js'
+      - '.github/workflows/api.yml'
+  pull_request:
+    paths: *paths
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      # Only the API, shared schemas and root tooling: skips the Expo/React Native install.
+      - run: npm ci -w @memex/api -w @memex/shared --include-workspace-root
+      - run: npm run typecheck -w @memex/api # builds and typechecks packages/shared first
+      - run: npm run lint -w @memex/api -w @memex/shared
+      - run: npm run build -w @memex/api

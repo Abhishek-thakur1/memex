@@ -1,0 +1,25 @@
+name: Mobile
+on:
+  push:
+    paths: &paths
+      - 'apps/mobile/**'
+      - 'packages/shared/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'eslint.config.js'
+      - '.github/workflows/mobile.yml'
+  pull_request:
+    paths: *paths
+
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci -w @memex/mobile -w @memex/shared --include-workspace-root
+      - run: npm run typecheck -w @memex/mobile
+      - run: npm run lint -w @memex/mobile

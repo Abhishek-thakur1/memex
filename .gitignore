@@ -6,3 +6,18 @@ dist/
 .expo/
 android/
 ios/
+.env*.local
+*.tsbuildinfo
+
+# Expo / Metro
+expo-env.d.ts
+web-build/
+.metro-health-check*
+
+# Signing keys and certificates (never commit)
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision

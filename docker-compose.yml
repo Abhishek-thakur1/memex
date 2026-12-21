@@ -1,0 +1,70 @@
+# Local dev:   docker compose up -d            -> Postgres + Redis only (run the API with npm run dev)
+# Production:  docker compose --profile prod up -d --build   -> + API, worker, Caddy (HTTPS)
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: memex
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-memex_local}
+      POSTGRES_DB: memex
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U memex -d memex"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  api:
+    profiles: [prod]
+    build: ./apps/api
+    restart: unless-stopped
+    environment: &appenv
+      NODE_ENV: production
+      PORT: "3000"
+      LOG_LEVEL: info
+      DATABASE_URL: postgres://memex:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/memex
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    profiles: [prod]
+    build: ./apps/api
+    restart: unless-stopped
+    command: ["node", "dist/worker.js"]
+    environment: *appenv
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  caddy:
+    profiles: [prod]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  redisdata:
+  caddy_data:
+  caddy_config:

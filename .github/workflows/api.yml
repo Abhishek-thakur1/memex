@@ -10,6 +10,7 @@ on:
       - '.github/workflows/api.yml'
   pull_request:
     paths: *paths
+  workflow_dispatch: # run by hand: gh workflow run api.yml
 
 jobs:
   api:

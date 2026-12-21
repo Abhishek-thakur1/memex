@@ -10,6 +10,7 @@ on:
       - '.github/workflows/mobile.yml'
   pull_request:
     paths: *paths
+  workflow_dispatch: # run by hand: gh workflow run mobile.yml
 
 jobs:
   mobile:

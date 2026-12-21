@@ -1,0 +1,6 @@
+package-lock.json
+**/dist/
+**/.expo/
+apps/mobile/android/
+apps/mobile/ios/
+apps/mobile/assets/

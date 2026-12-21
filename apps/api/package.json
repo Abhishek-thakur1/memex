@@ -16,7 +16,8 @@
     "start": "node dist/server.js",
     "start:worker": "node dist/worker.js",
     "pretypecheck": "npm run build -w @memex/shared",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@memex/shared": "0.1.0",

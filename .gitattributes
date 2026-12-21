@@ -1,0 +1,6 @@
+# Store and check out text files with LF everywhere (the server is Linux;
+# a CRLF Dockerfile or shell script breaks there).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ttf binary

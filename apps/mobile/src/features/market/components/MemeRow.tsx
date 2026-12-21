@@ -16,13 +16,17 @@ function MemeRowBase({ meme }: { meme: Meme }) {
       >
         <View style={styles.thumb} />
         <View style={styles.middle}>
-          <Text style={styles.caption} numberOfLines={2}>{meme.caption}</Text>
+          <Text style={styles.caption} numberOfLines={2}>
+            {meme.caption}
+          </Text>
           <Text style={styles.creator}>@{meme.creatorName}</Text>
         </View>
         <View style={styles.right}>
           {/* TODO: sparkline (Skia) from meme.spark */}
           <Text style={styles.price}>{coins(meme.price)}</Text>
-          <Text style={[styles.change, { color: up ? colors.up : colors.down }]}>{pct(meme.change24h)}</Text>
+          <Text style={[styles.change, { color: up ? colors.up : colors.down }]}>
+            {pct(meme.change24h)}
+          </Text>
         </View>
       </Pressable>
     </Link>
@@ -33,8 +37,15 @@ export const MemeRow = memo(MemeRowBase);
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row', alignItems: 'center', gap: space.md, padding: 10, marginBottom: 10,
-    borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: 10,
+    marginBottom: 10,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   thumb: { width: 64, height: 64, borderRadius: 10, backgroundColor: colors.borderStrong },
   middle: { flex: 1, gap: 4 },

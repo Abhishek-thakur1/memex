@@ -28,9 +28,19 @@ export default function MemeDetailScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg, padding: space.xl, gap: space.sm },
-  image: { height: 250, borderRadius: 18, backgroundColor: colors.borderStrong, marginBottom: space.md },
+  image: {
+    height: 250,
+    borderRadius: 18,
+    backgroundColor: colors.borderStrong,
+    marginBottom: space.md,
+  },
   caption: { color: colors.text, fontFamily: font.bodySemibold, fontSize: 16 },
   muted: { color: colors.textFaint, fontFamily: font.body, fontSize: 12 },
-  priceRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: space.lg },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    marginTop: space.lg,
+  },
   price: { ...numeric, color: colors.text, fontSize: 34 },
 });

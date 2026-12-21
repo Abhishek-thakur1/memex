@@ -29,5 +29,10 @@ export function HealthLine() {
 }
 
 const styles = StyleSheet.create({
-  line: { fontFamily: font.body, fontSize: 11, paddingHorizontal: space.xl, paddingBottom: space.sm },
+  line: {
+    fontFamily: font.body,
+    fontSize: 11,
+    paddingHorizontal: space.xl,
+    paddingBottom: space.sm,
+  },
 });

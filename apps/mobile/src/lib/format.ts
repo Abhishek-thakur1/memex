@@ -1,4 +1,7 @@
-const coinFmt = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const coinFmt = new Intl.NumberFormat('en-IN', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 export const coins = (v: number) => coinFmt.format(v);
 

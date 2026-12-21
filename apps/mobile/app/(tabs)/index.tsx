@@ -24,7 +24,9 @@ export default function MarketScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <View style={styles.header}>
-        <Text style={styles.logo}>Meme<Text style={{ color: colors.accent }}>X</Text></Text>
+        <Text style={styles.logo}>
+          Meme<Text style={{ color: colors.accent }}>X</Text>
+        </Text>
         <View style={styles.balance} accessibilityLabel="Coin balance">
           <Text style={styles.balanceText}>{coins(12480.5)}</Text>
         </View>
@@ -72,15 +74,47 @@ export default function MarketScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space.xl, paddingVertical: space.md },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: space.xl,
+    paddingVertical: space.md,
+  },
   logo: { color: colors.text, fontFamily: font.display, fontSize: 26 },
-  balance: { height: 40, paddingHorizontal: 14, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong },
+  balance: {
+    height: 40,
+    paddingHorizontal: 14,
+    borderRadius: radius.pill,
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+  },
   balanceText: { ...numeric, color: colors.text },
   tabs: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.xl, paddingBottom: 14 },
-  tab: { height: 36, paddingHorizontal: 14, borderRadius: 18, justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong },
+  tab: {
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+  },
   tabOn: { backgroundColor: colors.text, borderColor: colors.text },
   tabText: { color: colors.textMuted, fontFamily: font.bodySemibold, fontSize: 13 },
   muted: { color: colors.textFaint, fontFamily: font.body, padding: space.xl },
-  fab: { position: 'absolute', right: space.xl, bottom: space.xl, width: 56, height: 56, borderRadius: 16, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  fab: {
+    position: 'absolute',
+    right: space.xl,
+    bottom: space.xl,
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   fabText: { color: colors.onAccent, fontFamily: font.bodyBold, fontSize: 28, marginTop: -2 },
 });

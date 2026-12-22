@@ -1,0 +1,21 @@
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { colors, sizes, type ColorToken } from '@/src/theme';
+
+const icons = {
+  market: { android: 'trending_up', ios: 'chart.line.uptrend.xyaxis' },
+  swipe: { android: 'smart_display', ios: 'play.rectangle' },
+  leaders: { android: 'trophy', ios: 'trophy' },
+  portfolio: { android: 'work', ios: 'briefcase' },
+  bell: { android: 'notifications', ios: 'bell' },
+  streak: { android: 'local_fire_department', ios: 'flame' },
+  add: { android: 'add', ios: 'plus' },
+} as const satisfies Record<string, SymbolViewProps['name']>;
+
+export type IconName = keyof typeof icons;
+
+type Props = { name: IconName; color?: ColorToken; size?: number };
+
+/** Decorative: the control around it carries the accessibility label. */
+export function Icon({ name, color = 'text', size = sizes.icon }: Props) {
+  return <SymbolView name={icons[name]} size={size} tintColor={colors[color]} />;
+}

@@ -9,6 +9,7 @@ export const sizes = {
   icon: 20,
   touch: 44, // smallest tappable area
   button: 52,
+  chip: 36, // plus hit slop to reach `touch`
   tile: 28,
   thumb: 40,
   avatar: 40,

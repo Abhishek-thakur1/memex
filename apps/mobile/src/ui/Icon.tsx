@@ -8,6 +8,9 @@ const icons = {
   portfolio: { android: 'work', ios: 'briefcase' },
   bell: { android: 'notifications', ios: 'bell' },
   streak: { android: 'local_fire_department', ios: 'flame' },
+  back: { android: 'keyboard_arrow_up', ios: 'chevron.up' },
+  coin: { android: 'toll', ios: 'circle.circle' },
+  done: { android: 'check', ios: 'checkmark' },
   add: { android: 'add', ios: 'plus' },
 } as const satisfies Record<string, SymbolViewProps['name']>;
 

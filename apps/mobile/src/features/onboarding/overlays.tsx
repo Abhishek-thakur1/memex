@@ -13,7 +13,8 @@ import { HOPS_MS, landingTime, takeoffTime, type coinAt } from './coin';
 import { fade } from './fade';
 import { pointAt, type Frame } from './geometry';
 
-// Positions are in the 390 × 844 design frame, like the lines in geometry.ts.
+// Positions are in the 390 × 844 design frame, like the lines in geometry.ts. The text is part of
+// the picture, so it ignores the system font size; the scene's text below doesn't.
 
 const START_COINS = 10_000;
 const COUNTER_Y = 248;
@@ -36,8 +37,16 @@ export function RingCounter({
   return (
     <Animated.View style={[styles.counterRow, { top: COUNTER_Y * frame.y }, style]}>
       <View style={[styles.counter, { transform: [{ translateY: '-50%' }, { scale }] }]}>
-        <AnimatedText text={text} label="10,000" variant="counter" align="center" />
-        <Caption color="text2">coins · yours, free</Caption>
+        <AnimatedText
+          allowFontScaling={false}
+          text={text}
+          label="10,000"
+          variant="counter"
+          align="center"
+        />
+        <Caption allowFontScaling={false} color="text2">
+          coins · yours, free
+        </Caption>
       </View>
     </Animated.View>
   );
@@ -45,7 +54,7 @@ export function RingCounter({
 
 const CHIPS = [
   { name: 'Placement', change: 21.7, x: 22, y: 270, tile: memeTiles[2] },
-  { name: 'Chai', change: 2.1, x: 150, y: 250, tile: memeTiles[4] },
+  { name: 'Chai', change: 2.1, x: 150, y: 236, tile: memeTiles[4] },
   { name: 'Standup', change: -6.3, x: 250, y: 278, tile: memeTiles[5] },
 ] as const;
 const CHIP_STAGGER = 0.15;
@@ -74,8 +83,10 @@ function PriceChip({
   return (
     <Animated.View style={[styles.chip, { left: x * frame.x, top: y * frame.y }, style]}>
       <View style={[styles.chipTile, { backgroundColor: tile }]} />
-      <Caption color="text">{name}</Caption>
-      <Num variant="caption" color={change >= 0 ? 'gain' : 'loss'}>
+      <Caption allowFontScaling={false} color="text">
+        {name}
+      </Caption>
+      <Num allowFontScaling={false} variant="caption" color={change >= 0 ? 'gain' : 'loss'}>
         {change >= 0 ? '▲' : '▼'} {Math.abs(change).toFixed(1)}%
       </Num>
     </Animated.View>
@@ -107,7 +118,13 @@ export function RocketPill({
   }));
   return (
     <Animated.View style={[styles.pill, styles.gainPill, style]}>
-      <AnimatedText text={text} label={pct(ROCKET_GAIN)} color="onGain" align="center" />
+      <AnimatedText
+        allowFontScaling={false}
+        text={text}
+        label={pct(ROCKET_GAIN)}
+        color="onGain"
+        align="center"
+      />
     </Animated.View>
   );
 }
@@ -158,7 +175,9 @@ export function Milestones({ progress, hops, frame }: StairsProps) {
           pill,
         ]}
       >
-        <Label color="onAccent">#1 today</Label>
+        <Label allowFontScaling={false} color="onAccent">
+          #1 today
+        </Label>
       </Animated.View>
     </>
   );
@@ -201,7 +220,9 @@ function Milestone({
           <Icon name="done" color="gain" />
         </Animated.View>
       </View>
-      <Caption color="text2">{label}</Caption>
+      <Caption allowFontScaling={false} color="text2">
+        {label}
+      </Caption>
     </Animated.View>
   );
 }
@@ -225,7 +246,9 @@ export function Friends({ progress, line }: WaveProps) {
         <Friend key={friend.initial} {...friend} progress={progress} line={line} />
       ))}
       <Animated.View style={[styles.onWave, you]}>
-        <Num color="accent">You +4.1%</Num>
+        <Num allowFontScaling={false} color="accent">
+          You +4.1%
+        </Num>
       </Animated.View>
     </>
   );
@@ -244,9 +267,9 @@ function Friend({
   return (
     <Animated.View style={[styles.onWave, style]}>
       <View style={[styles.avatar, { backgroundColor: tile }]}>
-        <Label>{initial}</Label>
+        <Label allowFontScaling={false}>{initial}</Label>
       </View>
-      <Num variant="caption" color="gain">
+      <Num allowFontScaling={false} variant="caption" color="gain">
         +{change.toFixed(1)}%
       </Num>
     </Animated.View>

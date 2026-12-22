@@ -24,7 +24,7 @@ export function OnboardingScreen() {
     return { frame: fitted, lines: all, stairs: all[3] ?? [] };
   }, [width, height, bottom]);
 
-  const { progress, plays, pan, next, back } = useScenes(height);
+  const { progress, tint, veil, plays, pan, next, back } = useScenes(height);
   const { ring, climb, hops } = plays;
   const line = useDerivedValue(() => lineAt(lines, progress.get()));
   const coin = useDerivedValue(() =>
@@ -38,21 +38,24 @@ export function OnboardingScreen() {
   );
 
   const background = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(progress.get(), [0, 1, 2, 3, 4], sceneInks),
+    backgroundColor: interpolateColor(tint.get(), [0, 1, 2, 3, 4], sceneInks),
   }));
+  const scenes = useAnimatedStyle(() => ({ opacity: veil.get() }));
 
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.screen, background]}>
-        <Stage progress={progress} textTop={frame.textTop} line={line} coin={coin} />
-        <Overlays>
-          <RingCounter progress={progress} ring={ring} frame={frame} />
-          <PriceChips progress={progress} frame={frame} />
-          <RocketPill progress={progress} climb={climb} coin={coin} frame={frame} />
-          <Milestones progress={progress} hops={hops} frame={frame} />
-          <Friends progress={progress} line={line} />
-        </Overlays>
-        <Foreground progress={progress} textTop={frame.textTop} next={next} back={back} />
+        <Animated.View style={[StyleSheet.absoluteFill, scenes]} pointerEvents="none">
+          <Stage progress={progress} textTop={frame.textTop} line={line} coin={coin} />
+          <Overlays>
+            <RingCounter progress={progress} ring={ring} frame={frame} />
+            <PriceChips progress={progress} frame={frame} />
+            <RocketPill progress={progress} climb={climb} coin={coin} frame={frame} />
+            <Milestones progress={progress} hops={hops} frame={frame} />
+            <Friends progress={progress} line={line} />
+          </Overlays>
+        </Animated.View>
+        <Foreground progress={progress} frame={frame} veil={veil} next={next} back={back} />
       </Animated.View>
     </GestureDetector>
   );

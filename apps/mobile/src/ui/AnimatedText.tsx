@@ -16,6 +16,7 @@ type Props = {
   variant?: TypeToken;
   color?: ColorToken;
   align?: 'left' | 'center' | 'right';
+  allowFontScaling?: boolean;
   style?: AnimatedStyle<TextStyle>;
 };
 
@@ -30,6 +31,7 @@ export function AnimatedText({
   variant = 'label',
   color = 'text',
   align = 'left',
+  allowFontScaling = true,
   style,
 }: Props) {
   const animatedProps = useAnimatedProps(() => {
@@ -39,11 +41,17 @@ export function AnimatedText({
   });
   return (
     <View>
-      <Num variant={variant} style={styles.hidden} numberOfLines={1}>
+      <Num
+        variant={variant}
+        style={styles.hidden}
+        numberOfLines={1}
+        allowFontScaling={allowFontScaling}
+      >
         {label}
       </Num>
       <AnimatedTextInput
         editable={false}
+        allowFontScaling={allowFontScaling}
         pointerEvents="none"
         importantForAccessibility="no-hide-descendants"
         accessibilityElementsHidden

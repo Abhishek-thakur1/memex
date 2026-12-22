@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
-import { colors, font, numeric, radius, space } from '@/src/lib/theme';
+import { colors, radii, sizes, space, tabular, type } from '@/src/theme';
 import { coins, pct } from '@/src/lib/format';
 import type { Meme } from '../types';
 
@@ -24,7 +24,7 @@ function MemeRowBase({ meme }: { meme: Meme }) {
         <View style={styles.right}>
           {/* TODO: sparkline (Skia) from meme.spark */}
           <Text style={styles.price}>{coins(meme.price)}</Text>
-          <Text style={[styles.change, { color: up ? colors.up : colors.down }]}>
+          <Text style={[styles.change, { color: up ? colors.gain : colors.loss }]}>
             {pct(meme.change24h)}
           </Text>
         </View>
@@ -39,19 +39,24 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.md,
-    padding: 10,
-    marginBottom: 10,
-    borderRadius: radius.lg,
+    gap: space[12],
+    padding: space[12],
+    marginBottom: space[8],
+    borderRadius: radii.button,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: sizes.hairline,
+    borderColor: colors.line,
   },
-  thumb: { width: 64, height: 64, borderRadius: 10, backgroundColor: colors.borderStrong },
-  middle: { flex: 1, gap: 4 },
-  caption: { color: colors.text, fontFamily: font.bodySemibold, fontSize: 14, lineHeight: 18 },
-  creator: { color: colors.textFaint, fontFamily: font.body, fontSize: 12 },
-  right: { alignItems: 'flex-end', gap: 4 },
-  price: { ...numeric, color: colors.text, fontSize: 14 },
-  change: { ...numeric, fontSize: 12 },
+  thumb: {
+    width: sizes.thumb,
+    height: sizes.thumb,
+    borderRadius: radii.chip,
+    backgroundColor: colors.line,
+  },
+  middle: { flex: 1, gap: space[4] },
+  caption: { color: colors.text, ...type.label },
+  creator: { color: colors.text3, ...type.caption },
+  right: { alignItems: 'flex-end', gap: space[4] },
+  price: { ...type.label, ...tabular, color: colors.text },
+  change: { ...type.label, ...tabular },
 });

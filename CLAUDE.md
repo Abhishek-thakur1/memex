@@ -46,7 +46,7 @@ docker compose --profile prod up -d --build   # production (on the server)
 - Every route validates input and output with Zod. Parameterised SQL only.
 - Everything is under `/v1`. JWT required unless the route says public.
 - Slow work (AI, push, timed jobs) goes to the worker as a BullMQ job, never inside a request.
-- Mobile UI uses only design tokens from `src/lib/theme.ts` (no raw colours or sizes). The design
+- Mobile UI uses only design tokens from `src/theme/` (no raw colours or sizes). The design
   system and screens live in the MemeX design prototype: dark ink `#0B0B0F`, accent `#9B87FF`,
   gain `#34D399`, loss `#F87171`, Bricolage Grotesque for display, Inter with tabular numbers.
 

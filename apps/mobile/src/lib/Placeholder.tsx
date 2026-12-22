@@ -1,6 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, font, space } from './theme';
+import { colors, space, type } from '@/src/theme';
 
 export function Placeholder({ title, note }: { title: string; note: string }) {
   return (
@@ -12,7 +12,7 @@ export function Placeholder({ title, note }: { title: string; note: string }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg, padding: space.xl, gap: space.sm },
-  title: { color: colors.text, fontFamily: font.display, fontSize: 26 },
-  note: { color: colors.textFaint, fontFamily: font.body, fontSize: 14, lineHeight: 20 },
+  screen: { flex: 1, backgroundColor: colors.ink, padding: space[20], gap: space[8] },
+  title: { color: colors.text, ...type.display },
+  note: { color: colors.text3, ...type.body },
 });

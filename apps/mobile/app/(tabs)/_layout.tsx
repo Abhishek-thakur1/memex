@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { colors } from '@/src/lib/theme';
+import { colors, sizes } from '@/src/theme';
 
 // Icons: add @expo/vector-icons (Feather matches the prototype's stroke style).
 export default function TabsLayout() {
@@ -7,10 +7,14 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: { backgroundColor: colors.bg, borderTopColor: colors.border, height: 68 },
+        tabBarStyle: {
+          backgroundColor: colors.ink,
+          borderTopColor: colors.line,
+          height: sizes.tabBar,
+        },
         tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.textFaint,
-        sceneStyle: { backgroundColor: colors.bg },
+        tabBarInactiveTintColor: colors.text3,
+        sceneStyle: { backgroundColor: colors.ink },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Market' }} />

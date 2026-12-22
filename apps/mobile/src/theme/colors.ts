@@ -1,0 +1,30 @@
+/** Colour tokens. Gain is only for up and Buy, loss only for down (and Delete account). */
+export const colors = {
+  ink: '#0B0B0F', // app background
+  surface: '#15151B', // cards, sheets
+  raised: '#1C1C24', // pressed, skeleton
+  line: '#26262F', // borders, dividers
+  text: '#F4F4F6',
+  text2: '#A1A1AA', // secondary
+  text3: '#8A8A94', // hints
+  accent: '#9B87FF', // brand, streaks, rewards
+  onAccent: '#0B0B0F',
+  gain: '#34D399',
+  onGain: '#04130C',
+  loss: '#F87171',
+  warn: '#FFB547', // degraded status on the dev screen
+  accentTint: 'rgba(155,135,255,0.14)',
+  transparent: 'transparent',
+} as const;
+
+/** Stand-in tiles for memes that have no image yet. */
+export const memeTiles = [
+  '#5B3FD9',
+  '#D9573F',
+  '#3F6FD9',
+  '#8E2F6E',
+  '#1F8F72',
+  '#B7862B',
+] as const;
+
+export type ColorToken = keyof typeof colors;

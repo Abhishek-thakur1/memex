@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { colors } from '@/src/lib/theme';
-import { useAppFonts } from '@/src/lib/fonts';
+import { colors } from '@/src/theme';
+import { useAppFonts } from '@/src/theme/fonts';
 
 export default function RootLayout() {
   useAppFonts();
@@ -16,9 +16,9 @@ export default function RootLayout() {
       <StatusBar style="light" />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.bg },
+          headerStyle: { backgroundColor: colors.ink },
           headerTintColor: colors.text,
-          contentStyle: { backgroundColor: colors.bg },
+          contentStyle: { backgroundColor: colors.ink },
         }}
       >
         {/* TODO (M1): redirect to (auth) when there is no session */}

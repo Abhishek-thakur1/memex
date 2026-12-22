@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { colors, font, numeric, space } from '@/src/lib/theme';
+import { colors, radii, sizes, space, tabular, type } from '@/src/theme';
 import { coins, pct } from '@/src/lib/format';
 import { useMeme } from '@/src/features/market/hooks';
 
@@ -17,7 +17,9 @@ export default function MemeDetailScreen() {
       <Text style={styles.muted}>by @{meme.creatorName}</Text>
       <View style={styles.priceRow}>
         <Text style={styles.price}>{coins(meme.price)}</Text>
-        <Text style={[numeric, { color: meme.change24h >= 0 ? colors.up : colors.down }]}>
+        <Text
+          style={[type.label, tabular, { color: meme.change24h >= 0 ? colors.gain : colors.loss }]}
+        >
           {pct(meme.change24h)}
         </Text>
       </View>
@@ -27,20 +29,20 @@ export default function MemeDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg, padding: space.xl, gap: space.sm },
+  screen: { flex: 1, backgroundColor: colors.ink, padding: space[20], gap: space[8] },
   image: {
-    height: 250,
-    borderRadius: 18,
-    backgroundColor: colors.borderStrong,
-    marginBottom: space.md,
+    height: sizes.memeImage,
+    borderRadius: radii.card,
+    backgroundColor: colors.line,
+    marginBottom: space[12],
   },
-  caption: { color: colors.text, fontFamily: font.bodySemibold, fontSize: 16 },
-  muted: { color: colors.textFaint, fontFamily: font.body, fontSize: 12 },
+  caption: { color: colors.text, ...type.label },
+  muted: { color: colors.text3, ...type.caption },
   priceRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'space-between',
-    marginTop: space.lg,
+    marginTop: space[16],
   },
-  price: { ...numeric, color: colors.text, fontSize: 34 },
+  price: { ...type.hero, ...tabular, color: colors.text },
 });

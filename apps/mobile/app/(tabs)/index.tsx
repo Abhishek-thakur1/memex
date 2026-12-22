@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 import { Link } from 'expo-router';
-import { colors, font, numeric, radius, space } from '@/src/lib/theme';
+import { colors, radii, sizes, space, tabular, type } from '@/src/theme';
 import { coins } from '@/src/lib/format';
 import { useMemes } from '@/src/features/market/hooks';
 import { MemeRow } from '@/src/features/market/components/MemeRow';
@@ -44,7 +44,7 @@ export default function MarketScreen() {
               accessibilityState={{ selected: on }}
               style={[styles.tab, on && styles.tabOn]}
             >
-              <Text style={[styles.tabText, on && { color: colors.bg }]}>{t.label}</Text>
+              <Text style={[styles.tabText, on && { color: colors.ink }]}>{t.label}</Text>
             </Pressable>
           );
         })}
@@ -57,7 +57,7 @@ export default function MarketScreen() {
           data={data}
           keyExtractor={(m) => m.id}
           renderItem={({ item }) => <MemeRow meme={item} />}
-          contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: 96 }}
+          contentContainerStyle={{ paddingHorizontal: space[20], paddingBottom: space[40] }}
           onRefresh={refetch}
           refreshing={isRefetching}
         />
@@ -73,48 +73,53 @@ export default function MarketScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
+  screen: { flex: 1, backgroundColor: colors.ink },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: space.xl,
-    paddingVertical: space.md,
+    paddingHorizontal: space[20],
+    paddingVertical: space[12],
   },
-  logo: { color: colors.text, fontFamily: font.display, fontSize: 26 },
+  logo: { color: colors.text, ...type.display },
   balance: {
-    height: 40,
-    paddingHorizontal: 14,
-    borderRadius: radius.pill,
+    height: sizes.touch,
+    paddingHorizontal: space[12],
+    borderRadius: radii.pill,
     justifyContent: 'center',
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
+    borderWidth: sizes.hairline,
+    borderColor: colors.line,
   },
-  balanceText: { ...numeric, color: colors.text },
-  tabs: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.xl, paddingBottom: 14 },
+  balanceText: { ...type.label, ...tabular, color: colors.text },
+  tabs: {
+    flexDirection: 'row',
+    gap: space[8],
+    paddingHorizontal: space[20],
+    paddingBottom: space[12],
+  },
   tab: {
-    height: 36,
-    paddingHorizontal: 14,
-    borderRadius: 18,
+    height: sizes.touch,
+    paddingHorizontal: space[12],
+    borderRadius: radii.card,
     justifyContent: 'center',
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
+    borderWidth: sizes.hairline,
+    borderColor: colors.line,
   },
   tabOn: { backgroundColor: colors.text, borderColor: colors.text },
-  tabText: { color: colors.textMuted, fontFamily: font.bodySemibold, fontSize: 13 },
-  muted: { color: colors.textFaint, fontFamily: font.body, padding: space.xl },
+  tabText: { color: colors.text2, ...type.label },
+  muted: { color: colors.text3, ...type.body, padding: space[20] },
   fab: {
     position: 'absolute',
-    right: space.xl,
-    bottom: space.xl,
-    width: 56,
-    height: 56,
-    borderRadius: 16,
+    right: space[20],
+    bottom: space[20],
+    width: sizes.button,
+    height: sizes.button,
+    borderRadius: radii.button,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  fabText: { color: colors.onAccent, fontFamily: font.bodyBold, fontSize: 28, marginTop: -2 },
+  fabText: { color: colors.onAccent, ...type.display },
 });

@@ -1,6 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 import { BASE_URL } from '@/src/lib/apiClient';
-import { colors, font, space } from '@/src/lib/theme';
+import { colors, space, type } from '@/src/theme';
 import { useHealth } from '../hooks';
 
 const host = BASE_URL.replace(/^https?:\/\//, '').replace(/\/v1\/?$/, '');
@@ -10,15 +10,15 @@ export function HealthLine() {
   const { data, error, isPending } = useHealth();
 
   let text: string;
-  let color: string = colors.textFaint;
+  let color: string = colors.text3;
   if (isPending) {
     text = `API: checking ${host}…`;
   } else if (data) {
     text = `API ${data.status} · db ${data.db} · redis ${data.redis} · ${host}`;
-    color = data.status === 'ok' ? colors.up : colors.warn;
+    color = data.status === 'ok' ? colors.gain : colors.warn;
   } else {
     text = `API unreachable at ${host}${error ? ` (${error.message})` : ''}`;
-    color = colors.down;
+    color = colors.loss;
   }
 
   return (
@@ -30,9 +30,8 @@ export function HealthLine() {
 
 const styles = StyleSheet.create({
   line: {
-    fontFamily: font.body,
-    fontSize: 11,
-    paddingHorizontal: space.xl,
-    paddingBottom: space.sm,
+    ...type.caption,
+    paddingHorizontal: space[20],
+    paddingBottom: space[8],
   },
 });

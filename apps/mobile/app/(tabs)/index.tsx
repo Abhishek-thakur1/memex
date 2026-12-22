@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { colors, radii, sizes, space, tabular, type } from '@/src/theme';
 import { coins } from '@/src/lib/format';
 import { useMemes } from '@/src/features/market/hooks';
 import { MemeRow } from '@/src/features/market/components/MemeRow';
-import { HealthLine } from '@/src/features/health/components/HealthLine';
 import type { MarketTab } from '@/src/features/market/types';
 
 const TABS: { key: MarketTab; label: string }[] = [
@@ -24,14 +23,13 @@ export default function MarketScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <View style={styles.header}>
-        <Text style={styles.logo}>
+        <Text style={styles.logo} onLongPress={__DEV__ ? () => router.push('/dev/ui') : undefined}>
           Meme<Text style={{ color: colors.accent }}>X</Text>
         </Text>
         <View style={styles.balance} accessibilityLabel="Coin balance">
           <Text style={styles.balanceText}>{coins(12480.5)}</Text>
         </View>
       </View>
-      <HealthLine />
 
       <View style={styles.tabs} accessibilityRole="tablist">
         {TABS.map((t) => {

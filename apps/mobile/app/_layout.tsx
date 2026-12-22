@@ -36,6 +36,7 @@ export default function RootLayout() {
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="meme/[id]" options={{ title: '' }} />
         <Stack.Screen name="upload" options={{ presentation: 'modal', title: 'IPO a meme' }} />
+        <Stack.Screen name="dev/ui" options={{ title: 'Style guide' }} />
       </Stack>
     </QueryClientProvider>
   );

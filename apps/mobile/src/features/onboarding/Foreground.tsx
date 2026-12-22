@@ -4,6 +4,7 @@ import { useAnimatedReaction, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Controls } from './Controls';
 import { SceneText } from './SceneText';
+import { markOnboardingSeen } from './seen';
 
 type Props = { progress: SharedValue<number>; textTop: number; next: () => void; back: () => void };
 
@@ -19,7 +20,10 @@ export function Foreground({ progress, textTop, next, back }: Props) {
       if (before !== null && now !== before) scheduleOnRN(setScene, now);
     },
   );
-  const finish = () => router.replace('/sign-in');
+  const finish = () => {
+    markOnboardingSeen();
+    router.replace('/sign-in');
+  };
 
   return (
     <>

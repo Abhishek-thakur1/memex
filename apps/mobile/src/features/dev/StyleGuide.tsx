@@ -1,6 +1,8 @@
 import { useState, type PropsWithChildren } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import { useReducedMotion } from 'react-native-reanimated';
+import { forgetOnboarding } from '@/features/onboarding/seen';
 import { HealthLine } from '@/features/health/components/HealthLine';
 import { coins } from '@/lib/format';
 import {
@@ -61,6 +63,15 @@ export function StyleGuide() {
     <ScrollView contentContainerStyle={styles.page}>
       <Display>MemeX design system</Display>
       <HealthLine />
+      <Button
+        label="Replay onboarding"
+        variant="secondary"
+        onPress={async () => {
+          await forgetOnboarding();
+          router.dismissAll();
+          router.replace('/onboarding');
+        }}
+      />
       <Section title="Colour">
         {(Object.keys(colors) as ColorToken[]).map((name) => (
           <View key={name} style={styles.row}>

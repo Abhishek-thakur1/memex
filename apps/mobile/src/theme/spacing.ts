@@ -13,6 +13,9 @@ export const sizes = {
   button: 52,
   chip: 36, // plus hit slop to reach `touch`
   tile: 28,
+  tag: 28, // small chips and pills
+  swatch: 14,
+  friend: 30,
   thumb: 40,
   avatar: 40,
   holdingCard: 138,

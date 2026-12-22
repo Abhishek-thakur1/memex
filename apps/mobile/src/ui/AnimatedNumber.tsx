@@ -1,20 +1,18 @@
 import { useEffect, useRef } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
-import Animated, {
+import { StyleSheet, View } from 'react-native';
+import {
   interpolateColor,
-  useAnimatedProps,
   useAnimatedStyle,
+  useDerivedValue,
   useReducedMotion,
   useSharedValue,
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import { coins } from '@/lib/format';
-import { colors, durations, easings, tabular, type, type TypeToken } from '@/theme';
+import { colors, durations, easings, type TypeToken } from '@/theme';
+import { AnimatedText } from './AnimatedText';
 import { reducedFade } from './motion';
-import { Num } from './Text';
-
-const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
 export type AnimatedNumberProps = {
   value: number;
@@ -24,11 +22,7 @@ export type AnimatedNumberProps = {
   animate?: boolean;
 };
 
-/**
- * Rolls from the old value to the new one and briefly flashes gain or loss colour.
- * A hidden Text gives the box its size and is what screen readers read; the visible digits are
- * a read-only TextInput, the one native text a UI-thread animation can rewrite each frame.
- */
+/** Rolls from the old value to the new one and briefly flashes gain or loss colour. */
 export function AnimatedNumber({
   value,
   variant = 'hero',
@@ -67,11 +61,7 @@ export function AnimatedNumber({
     );
   }, [value, animate, reduced, shown, flash, rising]);
 
-  const animatedProps = useAnimatedProps(() => {
-    const text = coins(shown.get());
-    // `text` is a native prop that TextInput's types leave out.
-    return { text, defaultValue: text } as Partial<TextInputProps>;
-  });
+  const text = useDerivedValue(() => coins(shown.get()));
   const color = useAnimatedStyle(() => ({
     color: interpolateColor(
       flash.get(),
@@ -82,17 +72,12 @@ export function AnimatedNumber({
 
   return (
     <View style={align === 'right' ? styles.right : styles.left}>
-      <Num variant={variant} style={styles.hidden} numberOfLines={1}>
-        {coins(value)}
-      </Num>
-      <AnimatedTextInput
-        editable={false}
-        pointerEvents="none"
-        importantForAccessibility="no-hide-descendants"
-        accessibilityElementsHidden
-        underlineColorAndroid={colors.transparent}
-        animatedProps={animatedProps}
-        style={[type[variant], tabular, styles.digits, { textAlign: align }, color]}
+      <AnimatedText
+        text={text}
+        label={coins(value)}
+        variant={variant}
+        align={align}
+        style={color}
       />
     </View>
   );
@@ -101,11 +86,4 @@ export function AnimatedNumber({
 const styles = StyleSheet.create({
   left: { alignSelf: 'flex-start' },
   right: { alignSelf: 'flex-end' },
-  hidden: { opacity: 0 },
-  digits: {
-    ...StyleSheet.absoluteFill,
-    padding: 0,
-    includeFontPadding: false,
-    textAlignVertical: 'center',
-  },
 });

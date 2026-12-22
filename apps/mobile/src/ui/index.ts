@@ -1,4 +1,5 @@
 export * from './AnimatedNumber';
+export * from './AnimatedText';
 export * from './Button';
 export * from './Card';
 export * from './Change';

@@ -7,6 +7,7 @@ import { colors } from '@/theme';
 import { coinAt } from './coin';
 import { Foreground } from './Foreground';
 import { fitFrame, lineAt, linesFor } from './geometry';
+import { Friends, Milestones, Overlays, PriceChips, RingCounter, RocketPill } from './overlays';
 import { Stage } from './Stage';
 import { useScenes } from './useScenes';
 
@@ -19,16 +20,30 @@ export function OnboardingScreen() {
     return { frame: fitted, lines: all, stairs: all[3] ?? [] };
   }, [width, height, bottom]);
 
-  const { progress, pan, next, back } = useScenes(height);
+  const { progress, plays, pan, next, back } = useScenes(height);
+  const { ring, climb, hops } = plays;
   const line = useDerivedValue(() => lineAt(lines, progress.get()));
   const coin = useDerivedValue(() =>
-    coinAt(line.get(), stairs, progress.get(), { ring: 0, climb: 0, hops: 0 }, frame),
+    coinAt(
+      line.get(),
+      stairs,
+      progress.get(),
+      { ring: ring.get(), climb: climb.get(), hops: hops.get() },
+      frame,
+    ),
   );
 
   return (
     <GestureDetector gesture={pan}>
       <View style={styles.screen}>
         <Stage line={line} coin={coin} />
+        <Overlays>
+          <RingCounter progress={progress} ring={ring} frame={frame} />
+          <PriceChips progress={progress} frame={frame} />
+          <RocketPill progress={progress} climb={climb} coin={coin} frame={frame} />
+          <Milestones progress={progress} hops={hops} frame={frame} />
+          <Friends progress={progress} line={line} />
+        </Overlays>
         <Foreground progress={progress} next={next} back={back} />
       </View>
     </GestureDetector>

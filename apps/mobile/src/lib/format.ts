@@ -13,7 +13,10 @@ export function coins(v: number): string {
 }
 
 /** "▲ +12.4%" or "▼ −6.3%": the arrow carries the meaning for colour-blind users. */
-export const pct = (v: number) => `${v >= 0 ? '▲ +' : '▼ −'}${Math.abs(v).toFixed(1)}%`;
+export function pct(v: number): string {
+  'worklet';
+  return `${v >= 0 ? '▲ +' : '▼ −'}${Math.abs(v).toFixed(1)}%`;
+}
 
 /** "▲ +580.75 (3.6%)" */
 export const delta = (v: number, percent: number) =>

@@ -1,9 +1,13 @@
 import { useMemo } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { useDerivedValue } from 'react-native-reanimated';
+import Animated, {
+  interpolateColor,
+  useAnimatedStyle,
+  useDerivedValue,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '@/theme';
+import { sceneInks } from '@/theme';
 import { coinAt } from './coin';
 import { Foreground } from './Foreground';
 import { fitFrame, lineAt, linesFor } from './geometry';
@@ -33,9 +37,13 @@ export function OnboardingScreen() {
     ),
   );
 
+  const background = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(progress.get(), [0, 1, 2, 3, 4], sceneInks),
+  }));
+
   return (
     <GestureDetector gesture={pan}>
-      <View style={styles.screen}>
+      <Animated.View style={[styles.screen, background]}>
         <Stage line={line} coin={coin} />
         <Overlays>
           <RingCounter progress={progress} ring={ring} frame={frame} />
@@ -44,10 +52,10 @@ export function OnboardingScreen() {
           <Milestones progress={progress} hops={hops} frame={frame} />
           <Friends progress={progress} line={line} />
         </Overlays>
-        <Foreground progress={progress} next={next} back={back} />
-      </View>
+        <Foreground progress={progress} textTop={frame.textTop} next={next} back={back} />
+      </Animated.View>
     </GestureDetector>
   );
 }
 
-const styles = StyleSheet.create({ screen: { flex: 1, backgroundColor: colors.ink } });
+const styles = StyleSheet.create({ screen: { flex: 1 } });

@@ -1,15 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { colors } from '@/src/theme';
 import { useAppFonts } from '@/src/theme/fonts';
 
+// Stay on the splash screen until the fonts are in, so text never jumps between fonts.
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
 export default function RootLayout() {
-  useAppFonts();
+  const ready = useAppFonts();
   const [client] = useState(
     () => new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1 } } }),
   );
+
+  useEffect(() => {
+    if (ready) SplashScreen.hide();
+  }, [ready]);
+
+  if (!ready) return null;
 
   return (
     <QueryClientProvider client={client}>

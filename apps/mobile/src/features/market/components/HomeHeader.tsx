@@ -78,8 +78,8 @@ const styles = StyleSheet.create({
   },
   unread: {
     position: 'absolute',
-    top: space[8],
-    right: space[8],
+    top: space[12],
+    right: space[12],
     width: sizes.dot,
     height: sizes.dot,
     borderRadius: radii.pill,

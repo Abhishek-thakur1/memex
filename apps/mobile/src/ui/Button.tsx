@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors, fonts, opacities, radii, sizes, space, type, type ColorToken } from '@/src/theme';
+import { colors, fonts, radii, sizes, space, type, type ColorToken } from '@/src/theme';
 import { haptics } from './haptics';
 import { PressableScale, type PressableScaleProps } from './PressableScale';
 import { Body } from './Text';
@@ -45,7 +45,10 @@ export function Button({
         style,
       ]}
     >
-      <Body color={textColor[variant]} style={compact ? styles.compactLabel : styles.label}>
+      <Body
+        color={disabled ? 'text2' : textColor[variant]}
+        style={compact ? styles.compactLabel : styles.label}
+      >
         {label}
       </Body>
     </PressableScale>
@@ -61,7 +64,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   compact: { minHeight: sizes.touch, paddingHorizontal: space[16], borderRadius: radii.chip },
-  off: { opacity: opacities.disabled },
+  off: { backgroundColor: colors.raised },
   primary: { backgroundColor: colors.accent },
   buy: { backgroundColor: colors.gain },
   secondary: {

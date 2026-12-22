@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { colors } from '@/src/theme';
@@ -22,24 +23,26 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <QueryClientProvider client={client}>
-      <StatusBar style="light" />
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: colors.ink },
-          headerTintColor: colors.text,
-          contentStyle: { backgroundColor: colors.ink },
-        }}
-      >
-        {/* TODO (M1): redirect to (auth) when there is no session */}
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-        <Stack.Screen name="meme/[id]" options={{ title: '' }} />
-        <Stack.Screen name="upload" options={{ presentation: 'modal', title: 'IPO a meme' }} />
-        <Stack.Screen name="profile" options={{ title: '' }} />
-        <Stack.Screen name="activity" options={{ title: '' }} />
-        <Stack.Screen name="dev/ui" options={{ title: 'Style guide' }} />
-      </Stack>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <QueryClientProvider client={client}>
+        <StatusBar style="light" />
+        <Stack
+          screenOptions={{
+            headerStyle: { backgroundColor: colors.ink },
+            headerTintColor: colors.text,
+            contentStyle: { backgroundColor: colors.ink },
+          }}
+        >
+          {/* TODO (M1): redirect to (auth) when there is no session */}
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="(auth)/sign-in" options={{ headerShown: false }} />
+          <Stack.Screen name="meme/[id]" options={{ title: '' }} />
+          <Stack.Screen name="upload" options={{ presentation: 'modal', title: 'IPO a meme' }} />
+          <Stack.Screen name="profile" options={{ title: '' }} />
+          <Stack.Screen name="activity" options={{ title: '' }} />
+          <Stack.Screen name="dev/ui" options={{ title: 'Style guide' }} />
+        </Stack>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }

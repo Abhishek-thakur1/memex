@@ -57,6 +57,7 @@ const CHIPS = [
   { name: 'Chai', change: 2.1, x: 150, y: 236, tile: memeTiles[4] },
   { name: 'Standup', change: -6.3, x: 250, y: 278, tile: memeTiles[5] },
 ] as const;
+const HORIZON_Y = 330;
 const CHIP_STAGGER = 0.15;
 
 /** Scene 2: three memes trading above the horizon. */
@@ -76,12 +77,18 @@ function PriceChip({
   progress,
   frame,
 }: (typeof CHIPS)[number] & { index: number; progress: SharedValue<number>; frame: Frame }) {
+  // Always the same height above the horizon, so a short phone doesn't push them into the coin.
+  const place = {
+    left: x * frame.x,
+    top: HORIZON_Y * frame.y - (HORIZON_Y - y),
+    transform: [{ scale: Math.min(frame.x, 1) }],
+  };
   const style = useAnimatedStyle(() => {
     const late = index * CHIP_STAGGER;
     return { opacity: Math.max(0, (fade(progress.get(), 1) - late) / (1 - late)) };
   });
   return (
-    <Animated.View style={[styles.chip, { left: x * frame.x, top: y * frame.y }, style]}>
+    <Animated.View style={[styles.chip, place, style]}>
       <View style={[styles.chipTile, { backgroundColor: tile }]} />
       <Caption allowFontScaling={false} color="text">
         {name}
@@ -307,6 +314,7 @@ const styles = StyleSheet.create({
   counter: { alignItems: 'center' },
   chip: {
     position: 'absolute',
+    transformOrigin: 'top left',
     height: sizes.tag,
     flexDirection: 'row',
     alignItems: 'center',

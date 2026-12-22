@@ -2,6 +2,7 @@ export * from './AnimatedNumber';
 export * from './Button';
 export * from './Card';
 export * from './Change';
+export * from './chart/AnimatedChartLine';
 export * from './Chip';
 export * from './Disclaimer';
 export * from './Entrance';

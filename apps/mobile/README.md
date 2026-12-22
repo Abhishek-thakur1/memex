@@ -34,18 +34,33 @@ After changing `.env`, restart Metro (values are read at bundle time).
   Install CMake 4.1.2 or newer (it ships ninja 1.12, which supports long paths) and add
   `cmake.dir=C\:\\...\\Android\\Sdk\\cmake\\4.1.2` to `android/local.properties`.
   Windows long paths must be enabled (`LongPathsEnabled=1`).
+- **Skia: `Compatibility with CMake < 3.5 has been removed`**: CMake 4 rejects the old minimum
+  version Skia declares. Append this to `android/build.gradle`:
+
+  ```groovy
+  subprojects { p ->
+    if (p.name == 'shopify_react-native-skia') {
+      p.plugins.withId('com.android.library') {
+        p.android.defaultConfig.externalNativeBuild.cmake.arguments '-DCMAKE_POLICY_VERSION_MINIMUM=3.5'
+      }
+    }
+  }
+  ```
+
 - **Gradle wrapper download times out**: if a GitHub download address is unreachable on your
   network, download the Gradle zip with curl and point `distributionUrl` in
   `android/gradle/wrapper/gradle-wrapper.properties` at the file (keep `distributionSha256Sum`).
 - **Disk space**: a build needs a few GB on the project's drive.
 
-Both fixes live in `android/`, so redo them after deleting `android/` or running
+These fixes live in `android/`, so redo them after deleting `android/` or running
 `expo prebuild --clean`.
 
 ## Layout
 
 ```
 app/                     routes (Expo Router): (tabs), (auth), meme/[id], upload
+src/theme/               design tokens and fonts
+src/ui/                  primitives, chart, haptics (import from `@/src/ui`)
 src/lib/                 apiClient, format helpers
 src/features/<name>/     api.ts (calls apiClient) → hooks.ts (TanStack Query) → components/
 ```

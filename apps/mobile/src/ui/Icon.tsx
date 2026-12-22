@@ -1,5 +1,5 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { colors, sizes, type ColorToken } from '@/src/theme';
+import { colors, sizes, type ColorToken } from '@/theme';
 
 const icons = {
   market: { android: 'trending_up', ios: 'chart.line.uptrend.xyaxis' },

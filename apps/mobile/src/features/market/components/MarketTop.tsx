@@ -1,10 +1,10 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { HoldingCard } from '@/src/features/portfolio/components/HoldingCard';
-import { NetWorth } from '@/src/features/portfolio/components/NetWorth';
-import type { PortfolioSummary } from '@/src/features/portfolio/types';
-import { fonts, radii, sizes, space } from '@/src/theme';
-import { Body, Button, Card, Entrance, Heading, Label, PressableScale, Skeleton } from '@/src/ui';
+import { HoldingCard } from '@/features/portfolio/components/HoldingCard';
+import { NetWorth } from '@/features/portfolio/components/NetWorth';
+import type { PortfolioSummary } from '@/features/portfolio/types';
+import { fonts, radii, sizes, space } from '@/theme';
+import { Body, Button, Card, Entrance, Heading, Label, PressableScale, Skeleton } from '@/ui';
 import { HomeHeader } from './HomeHeader';
 
 function SectionTitle({

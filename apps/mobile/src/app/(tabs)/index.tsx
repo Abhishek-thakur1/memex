@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
-import { MarketSkeleton, MarketTop } from '@/src/features/market/components/MarketTop';
-import { MemeRow } from '@/src/features/market/components/MemeRow';
-import { useMemes } from '@/src/features/market/hooks';
-import { usePortfolio } from '@/src/features/portfolio/hooks';
-import { durations, space } from '@/src/theme';
-import { Body, Button, Disclaimer, Entrance, Screen } from '@/src/ui';
+import { MarketSkeleton, MarketTop } from '@/features/market/components/MarketTop';
+import { MemeRow } from '@/features/market/components/MemeRow';
+import { useMemes } from '@/features/market/hooks';
+import { usePortfolio } from '@/features/portfolio/hooks';
+import { durations, space } from '@/theme';
+import { Body, Button, Disclaimer, Entrance, Screen } from '@/ui';
 
 /** Trending rows follow the bonus row and the holdings cards in the stagger. */
 const FIRST_ROW = 4;

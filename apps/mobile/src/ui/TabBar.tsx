@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, type Tabs } from 'expo-router';
-import { colors, radii, sizes, space } from '@/src/theme';
+import { colors, radii, sizes, space } from '@/theme';
 import { haptics } from './haptics';
 import { Icon, type IconName } from './Icon';
 import { PressableScale } from './PressableScale';

@@ -1,6 +1,6 @@
 import type { ExpoConfig } from 'expo/config';
 
-// Same value as colors.bg in src/lib/theme.ts; change both together.
+// Same value as colors.ink in src/theme/colors.ts; change both together.
 const INK = '#0B0B0F';
 
 const config: ExpoConfig = {

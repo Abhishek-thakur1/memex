@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { useMeme } from '@/src/features/market/hooks';
-import { coins } from '@/src/lib/format';
-import { colors, radii, sizes, space } from '@/src/theme';
-import { Body, Caption, Change, Num, Skeleton, Title } from '@/src/ui';
+import { useMeme } from '@/features/market/hooks';
+import { coins } from '@/lib/format';
+import { colors, radii, sizes, space } from '@/theme';
+import { Body, Caption, Change, Num, Skeleton, Title } from '@/ui';
 
 export default function MemeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

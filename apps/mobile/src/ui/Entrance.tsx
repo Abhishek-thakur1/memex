@@ -6,7 +6,7 @@ import Animated, {
   ReduceMotion,
   useReducedMotion,
 } from 'react-native-reanimated';
-import { durations, easings } from '@/src/theme';
+import { durations, easings } from '@/theme';
 
 type Props = PropsWithChildren<{
   /** Position in the stagger. */

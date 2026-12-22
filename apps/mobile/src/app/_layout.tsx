@@ -4,8 +4,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { colors } from '@/src/theme';
-import { useAppFonts } from '@/src/theme/fonts';
+import { colors } from '@/theme';
+import { useAppFonts } from '@/theme/fonts';
 
 // Stay on the splash screen until the fonts are in, so text never jumps between fonts.
 SplashScreen.preventAutoHideAsync().catch(() => {});

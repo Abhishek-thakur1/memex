@@ -1,9 +1,9 @@
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { MemeTile } from '@/src/features/market/components/MemeTile';
-import { coins, pct } from '@/src/lib/format';
-import { fonts, sizes, space } from '@/src/theme';
-import { Card, Change, Label, Num, PressableScale } from '@/src/ui';
+import { MemeTile } from '@/features/market/components/MemeTile';
+import { coins, pct } from '@/lib/format';
+import { fonts, sizes, space } from '@/theme';
+import { Card, Change, Label, Num, PressableScale } from '@/ui';
 import type { Holding } from '../types';
 
 export function HoldingCard({ holding }: { holding: Holding }) {

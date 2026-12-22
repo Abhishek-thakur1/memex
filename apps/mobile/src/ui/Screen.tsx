@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { SafeAreaView, type Edge, type SafeAreaViewProps } from 'react-native-safe-area-context';
-import { colors } from '@/src/theme';
+import { colors } from '@/theme';
 
 const TOP: Edge[] = ['top'];
 

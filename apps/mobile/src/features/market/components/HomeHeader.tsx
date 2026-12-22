@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { colors, fonts, radii, sizes, space } from '@/src/theme';
-import { Body, Icon, Label, PressableScale } from '@/src/ui';
+import { colors, fonts, radii, sizes, space } from '@/theme';
+import { Body, Icon, Label, PressableScale } from '@/ui';
 
 type Props = { initial: string; streakDays: number; streakFreezes: number };
 

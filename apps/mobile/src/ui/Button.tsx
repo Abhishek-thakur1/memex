@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors, fonts, radii, sizes, space, type, type ColorToken } from '@/src/theme';
+import { colors, fonts, radii, sizes, space, type, type ColorToken } from '@/theme';
 import { haptics } from './haptics';
 import { PressableScale, type PressableScaleProps } from './PressableScale';
 import { Body } from './Text';

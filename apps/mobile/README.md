@@ -58,14 +58,14 @@ These fixes live in `android/`, so redo them after deleting `android/` or runnin
 ## Layout
 
 ```
-app/                     routes (Expo Router): (tabs), (auth), meme/[id], upload
+src/app/                 routes only (Expo Router): (tabs), (auth), meme/[id], upload
 src/theme/               design tokens and fonts
-src/ui/                  primitives, chart, haptics (import from `@/src/ui`)
+src/ui/                  primitives, chart, haptics (import from `@/ui`)
 src/lib/                 apiClient, format helpers
 src/features/<name>/     api.ts (calls apiClient) → hooks.ts (TanStack Query) → components/
 ```
 
-Imports use `@/src/...` (`@/*` maps to this folder). UI uses only tokens from `src/theme/`.
+Imports use `@/...`, which maps to `src/` (`@/ui`, `@/theme`). UI uses only tokens from `src/theme/`.
 
 ## Adding packages
 

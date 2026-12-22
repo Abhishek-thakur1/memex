@@ -1,5 +1,5 @@
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
-import { colors, tabular, type, type ColorToken, type TypeToken } from '@/src/theme';
+import { colors, tabular, type, type ColorToken, type TypeToken } from '@/theme';
 
 export type TextProps = RNTextProps & { color?: ColorToken };
 

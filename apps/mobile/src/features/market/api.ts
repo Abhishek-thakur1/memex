@@ -1,5 +1,5 @@
 import type { Meme, MarketTab } from './types';
-// import { api } from '@/src/lib/apiClient';
+// import { api } from '@/lib/apiClient';
 
 // Mock until the backend is up. Replace the body with:
 //   return api<Meme[]>(`/memes?tab=${tab}`);

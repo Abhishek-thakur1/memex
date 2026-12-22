@@ -1,5 +1,5 @@
 import { ReduceMotion, withTiming } from 'react-native-reanimated';
-import { durations, easings } from '@/src/theme';
+import { durations, easings } from '@/theme';
 
 /**
  * The 150 ms fade used instead of morphs and staggers when the phone asks for reduced motion.

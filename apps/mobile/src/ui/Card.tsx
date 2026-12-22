@@ -1,5 +1,5 @@
 import { StyleSheet, View, type ViewProps } from 'react-native';
-import { colors, radii, sizes, space } from '@/src/theme';
+import { colors, radii, sizes, space } from '@/theme';
 
 export function Card({ style, ...rest }: ViewProps) {
   return <View {...rest} style={[styles.card, style]} />;

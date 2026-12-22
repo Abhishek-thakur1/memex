@@ -9,8 +9,8 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import { coins } from '@/src/lib/format';
-import { colors, durations, easings, tabular, type, type TypeToken } from '@/src/theme';
+import { coins } from '@/lib/format';
+import { colors, durations, easings, tabular, type, type TypeToken } from '@/theme';
 import { reducedFade } from './motion';
 import { Num } from './Text';
 

@@ -7,7 +7,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { colors, durations, easings, radii, sizes, space, type } from '@/src/theme';
+import { colors, durations, easings, radii, sizes, space, type } from '@/theme';
 import { haptics } from './haptics';
 import { reducedFade } from './motion';
 import { PressableScale, type PressableScaleProps } from './PressableScale';

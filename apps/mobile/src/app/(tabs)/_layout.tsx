@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
-import { colors } from '@/src/theme';
-import { TabBar } from '@/src/ui';
+import { colors } from '@/theme';
+import { TabBar } from '@/ui';
 
 export default function TabsLayout() {
   return (

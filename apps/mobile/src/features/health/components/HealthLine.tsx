@@ -1,6 +1,6 @@
-import { BASE_URL } from '@/src/lib/apiClient';
-import type { ColorToken } from '@/src/theme';
-import { Caption } from '@/src/ui';
+import { BASE_URL } from '@/lib/apiClient';
+import type { ColorToken } from '@/theme';
+import { Caption } from '@/ui';
 import { useHealth } from '../hooks';
 
 const host = BASE_URL.replace(/^https?:\/\//, '').replace(/\/v1\/?$/, '');

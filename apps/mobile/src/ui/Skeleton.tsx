@@ -16,7 +16,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { colors, durations, radii } from '@/src/theme';
+import { colors, durations, radii } from '@/theme';
 
 type Props = {
   width?: DimensionValue;

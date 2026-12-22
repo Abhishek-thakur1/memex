@@ -1,9 +1,9 @@
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { coins, pct } from '@/src/lib/format';
-import { colors, fonts, sizes, space } from '@/src/theme';
-import { Body, Caption, Change, Num, PressableScale } from '@/src/ui';
+import { coins, pct } from '@/lib/format';
+import { colors, fonts, sizes, space } from '@/theme';
+import { Body, Caption, Change, Num, PressableScale } from '@/ui';
 import type { Meme } from '../types';
 import { MemeTile } from './MemeTile';
 

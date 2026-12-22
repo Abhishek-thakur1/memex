@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { colors, radii, sizes, space } from '@/src/theme';
+import { colors, radii, sizes, space } from '@/theme';
 import { Caption } from './Text';
 
 export function Disclaimer() {

@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { memeTiles, radii, sizes } from '@/src/theme';
+import { memeTiles, radii, sizes } from '@/theme';
 
 /** Coloured stand-in until memes have images. The same meme always gets the same colour. */
 export function MemeTile({ id, size = sizes.thumb }: { id: string; size?: number }) {

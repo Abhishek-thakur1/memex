@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { coins, delta } from '@/src/lib/format';
-import { colors, radii, space } from '@/src/theme';
-import { AnimatedChartLine, AnimatedNumber, Body, Caption, Chip, Num } from '@/src/ui';
+import { coins, delta } from '@/lib/format';
+import { colors, radii, space } from '@/theme';
+import { AnimatedChartLine, AnimatedNumber, Body, Caption, Chip, Num } from '@/ui';
 import type { PortfolioSummary, Range } from '../types';
 
 const RANGES: { key: Range; period: string }[] = [

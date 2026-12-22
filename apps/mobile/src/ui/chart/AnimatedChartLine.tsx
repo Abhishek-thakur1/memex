@@ -21,7 +21,7 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
-import { colors, durations, easings, opacities, sizes, space } from '@/src/theme';
+import { colors, durations, easings, opacities, sizes, space } from '@/theme';
 import { haptics } from '../haptics';
 import { reducedFade } from '../motion';
 import { mix, toShape, valueAt } from './series';

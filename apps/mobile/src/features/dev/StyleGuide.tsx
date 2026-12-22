@@ -1,8 +1,8 @@
 import { useState, type PropsWithChildren } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
-import { HealthLine } from '@/src/features/health/components/HealthLine';
-import { coins } from '@/src/lib/format';
+import { HealthLine } from '@/features/health/components/HealthLine';
+import { coins } from '@/lib/format';
 import {
   colors,
   durations,
@@ -13,7 +13,7 @@ import {
   sizes,
   space,
   type ColorToken,
-} from '@/src/theme';
+} from '@/theme';
 import {
   AnimatedChartLine,
   AnimatedNumber,
@@ -35,7 +35,7 @@ import {
   Skeleton,
   Title,
   type IconName,
-} from '@/src/ui';
+} from '@/ui';
 
 const SHAPES = {
   Rise: [10, 12, 11, 15, 18, 17, 23, 27],

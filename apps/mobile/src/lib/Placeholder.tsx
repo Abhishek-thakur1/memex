@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
-import { space } from '@/src/theme';
-import { Body, Display, Screen } from '@/src/ui';
+import { space } from '@/theme';
+import { Body, Display, Screen } from '@/ui';
 
 type Props = {
   title: string;

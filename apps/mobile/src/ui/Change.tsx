@@ -1,5 +1,5 @@
-import { pct } from '@/src/lib/format';
-import type { TypeToken } from '@/src/theme';
+import { pct } from '@/lib/format';
+import type { TypeToken } from '@/theme';
 import { Num } from './Text';
 
 /** "▲ +12.4%" or "▼ −6.3%". The arrow carries the meaning too, never colour alone. */

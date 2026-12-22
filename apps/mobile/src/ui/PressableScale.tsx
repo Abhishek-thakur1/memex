@@ -5,7 +5,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { durations, easings, opacities, pressScale } from '@/src/theme';
+import { durations, easings, opacities, pressScale } from '@/theme';
 import { reducedFade } from './motion';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);

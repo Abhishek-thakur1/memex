@@ -1,8 +1,12 @@
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useDerivedValue,
+  type SharedValue,
+} from 'react-native-reanimated';
 import { space, type } from '@/theme';
 import { Body, Headline } from '@/ui';
-import { fade } from './fade';
+import { useFade } from './fade';
 import { SCENE_COPY } from './scenes';
 
 /** How far a scene's text travels as the next one takes over. */
@@ -54,9 +58,11 @@ function Block({
   widthScale: number;
   progress: SharedValue<number>;
 }) {
+  const visible = useFade(progress, index);
+  const offset = useDerivedValue(() => (visible.get() > 0 ? (index - progress.get()) * TRAVEL : 0));
   const style = useAnimatedStyle(() => ({
-    opacity: fade(progress.get(), index),
-    transform: [{ translateY: (index - progress.get()) * TRAVEL }],
+    opacity: visible.get(),
+    transform: [{ translateY: offset.get() }],
   }));
   const shrink = Math.min(widthScale, 1);
   const titleSize = {

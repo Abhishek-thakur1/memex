@@ -10,7 +10,7 @@ import { coins, pct } from '@/lib/format';
 import { colors, durations, memeTiles, radii, sizes, space } from '@/theme';
 import { AnimatedText, Caption, Icon, Label, Num, type IconName } from '@/ui';
 import { HOPS_MS, landingTime, takeoffTime, type coinAt } from './coin';
-import { fade } from './fade';
+import { useFade } from './fade';
 import { pointAt, type Frame } from './geometry';
 
 // Positions are in the 390 × 844 design frame, like the lines in geometry.ts. The text is part of
@@ -31,7 +31,8 @@ export function RingCounter({
 }) {
   // Whole coins: drop the ".00".
   const text = useDerivedValue(() => coins(START_COINS * ring.get()).slice(0, -3));
-  const style = useAnimatedStyle(() => ({ opacity: fade(progress.get(), 0) }));
+  const visible = useFade(progress, 0);
+  const style = useAnimatedStyle(() => ({ opacity: visible.get() }));
   // On short phones the ring shrinks, so its counter does too.
   const scale = Math.min(frame.y, 1);
   return (
@@ -83,10 +84,11 @@ function PriceChip({
     top: HORIZON_Y * frame.y - (HORIZON_Y - y),
     transform: [{ scale: Math.min(frame.x, 1) }],
   };
-  const style = useAnimatedStyle(() => {
-    const late = index * CHIP_STAGGER;
-    return { opacity: Math.max(0, (fade(progress.get(), 1) - late) / (1 - late)) };
-  });
+  const visible = useFade(progress, 1);
+  const late = index * CHIP_STAGGER;
+  const style = useAnimatedStyle(() => ({
+    opacity: Math.max(0, (visible.get() - late) / (1 - late)),
+  }));
   return (
     <Animated.View style={[styles.chip, place, style]}>
       <View style={[styles.chipTile, { backgroundColor: tile }]} />
@@ -116,12 +118,12 @@ export function RocketPill({
 }) {
   const text = useDerivedValue(() => pct(ROCKET_GAIN * climb.get()));
   const maxX = 276 * frame.x;
+  const visible = useFade(progress, 2);
+  const x = useDerivedValue(() => (visible.get() > 0 ? Math.min(coin.get().x + 14, maxX) : 0));
+  const y = useDerivedValue(() => (visible.get() > 0 ? coin.get().y - 48 : 0));
   const style = useAnimatedStyle(() => ({
-    opacity: fade(progress.get(), 2),
-    transform: [
-      { translateX: Math.min(coin.get().x + 14, maxX) },
-      { translateY: coin.get().y - 48 },
-    ],
+    opacity: visible.get(),
+    transform: [{ translateX: x.get() }, { translateY: y.get() }],
   }));
   return (
     <Animated.View style={[styles.pill, styles.gainPill, style]}>
@@ -150,17 +152,21 @@ function popAt(hops: number, start: number) {
   return 1 - (1 - t) ** 3;
 }
 
+/** Pops a view in from `start`, while the stairs are showing. */
+function usePop({ progress, hops }: Pick<StairsProps, 'progress' | 'hops'>, start: number) {
+  const visible = useFade(progress, 3);
+  const pop = useDerivedValue(() => popAt(hops.get(), start));
+  return useAnimatedStyle(() => ({
+    opacity: pop.get() * visible.get(),
+    transform: [{ scale: 0.6 + 0.4 * pop.get() }],
+  }));
+}
+
 type StairsProps = { progress: SharedValue<number>; hops: SharedValue<number>; frame: Frame };
 
 /** Scene 4: a milestone pops in under each step the coin lands on, then gets ticked off. */
 export function Milestones({ progress, hops, frame }: StairsProps) {
-  const pill = useAnimatedStyle(() => {
-    const pop = popAt(hops.get(), landingTime(4));
-    return {
-      opacity: pop * fade(progress.get(), 3),
-      transform: [{ scale: 0.6 + 0.4 * pop }],
-    };
-  });
+  const pill = usePop({ progress, hops }, landingTime(4));
   return (
     <>
       {STEPS.map((step, i) => (
@@ -200,17 +206,10 @@ function Milestone({
   hops,
   frame,
 }: (typeof STEPS)[number] & StairsProps & { landing: number }) {
-  const box = useAnimatedStyle(() => {
-    const pop = popAt(hops.get(), landingTime(landing));
-    return {
-      opacity: pop * fade(progress.get(), 3),
-      transform: [{ scale: 0.6 + 0.4 * pop }],
-    };
-  });
-  const before = useAnimatedStyle(() => ({
-    opacity: 1 - popAt(hops.get(), takeoffTime(landing)),
-  }));
-  const after = useAnimatedStyle(() => ({ opacity: popAt(hops.get(), takeoffTime(landing)) }));
+  const box = usePop({ progress, hops }, landingTime(landing));
+  const ticked = useDerivedValue(() => popAt(hops.get(), takeoffTime(landing)));
+  const before = useAnimatedStyle(() => ({ opacity: 1 - ticked.get() }));
+  const after = useAnimatedStyle(() => ({ opacity: ticked.get() }));
   return (
     <Animated.View
       style={[
@@ -284,13 +283,15 @@ function Friend({
 }
 
 function useOnWave({ progress, line }: WaveProps, u: number, offsetY: number) {
-  return useAnimatedStyle(() => {
-    const at = pointAt(line.get(), u);
-    return {
-      opacity: fade(progress.get(), 4),
-      transform: [{ translateX: at.x - FRIEND_WIDTH / 2 }, { translateY: at.y + offsetY }],
-    };
-  });
+  const visible = useFade(progress, 4);
+  const x = useDerivedValue(() =>
+    visible.get() > 0 ? pointAt(line.get(), u).x - FRIEND_WIDTH / 2 : 0,
+  );
+  const y = useDerivedValue(() => (visible.get() > 0 ? pointAt(line.get(), u).y + offsetY : 0));
+  return useAnimatedStyle(() => ({
+    opacity: visible.get(),
+    transform: [{ translateX: x.get() }, { translateY: y.get() }],
+  }));
 }
 
 /** Holds the overlays. They are decoration: the scene's own label describes them. */

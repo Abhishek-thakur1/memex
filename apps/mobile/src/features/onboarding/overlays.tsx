@@ -8,7 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { coins, pct } from '@/lib/format';
 import { colors, durations, memeTiles, radii, sizes, space } from '@/theme';
-import { AnimatedText, Caption, Change, Icon, Label, Num, type IconName } from '@/ui';
+import { AnimatedText, Caption, Icon, Label, Num, type IconName } from '@/ui';
 import { HOPS_MS, landingTime, takeoffTime, type coinAt } from './coin';
 import { fade } from './fade';
 import { pointAt, type Frame } from './geometry';
@@ -75,7 +75,9 @@ function PriceChip({
     <Animated.View style={[styles.chip, { left: x * frame.x, top: y * frame.y }, style]}>
       <View style={[styles.chipTile, { backgroundColor: tile }]} />
       <Caption color="text">{name}</Caption>
-      <Change value={change} variant="caption" />
+      <Num variant="caption" color={change >= 0 ? 'gain' : 'loss'}>
+        {change >= 0 ? '▲' : '▼'} {Math.abs(change).toFixed(1)}%
+      </Num>
     </Animated.View>
   );
 }

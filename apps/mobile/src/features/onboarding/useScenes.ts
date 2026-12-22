@@ -7,7 +7,9 @@ import {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { durations, easings, space } from '@/theme';
+import { haptics } from '@/ui';
 import type { Plays } from './coin';
 import { LAST_SCENE } from './geometry';
 
@@ -60,7 +62,9 @@ export function useScenes(screenHeight: number): Scenes {
     progress.set(
       withTiming(to, { duration: durations.scene, easing: easings.scene }, (finished) => {
         'worklet';
-        if (finished) settle(to);
+        if (!finished) return;
+        settle(to);
+        scheduleOnRN(haptics.selection);
       }),
     );
   };

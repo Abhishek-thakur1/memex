@@ -44,7 +44,7 @@ export function OnboardingScreen() {
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.screen, background]}>
-        <Stage line={line} coin={coin} />
+        <Stage progress={progress} textTop={frame.textTop} line={line} coin={coin} />
         <Overlays>
           <RingCounter progress={progress} ring={ring} frame={frame} />
           <PriceChips progress={progress} frame={frame} />

@@ -5,6 +5,8 @@ export const space = { 4: 4, 8: 8, 12: 12, 16: 16, 20: 20, 24: 24, 32: 32, 40: 4
 export const sizes = {
   hairline: 1,
   stroke: 2,
+  signatureLine: 3,
+  coin: 9, // radius
   dot: 8,
   icon: 20,
   touch: 44, // smallest tappable area

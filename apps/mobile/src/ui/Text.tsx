@@ -12,6 +12,7 @@ function make(variant: TypeToken, defaultColor: ColorToken = 'text') {
 }
 
 export const Hero = make('hero');
+export const Headline = make('headline');
 export const Display = make('display');
 export const Title = make('title');
 export const Heading = make('heading');

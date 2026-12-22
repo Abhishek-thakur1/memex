@@ -35,6 +35,7 @@ export default function RootLayout() {
         >
           {/* TODO (M1): redirect to (auth) when there is no session */}
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false }} />
           <Stack.Screen name="(auth)/sign-in" options={{ headerShown: false }} />
           <Stack.Screen name="meme/[id]" options={{ title: '' }} />
           <Stack.Screen name="upload" options={{ presentation: 'modal', title: 'IPO a meme' }} />

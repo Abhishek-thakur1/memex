@@ -7,11 +7,19 @@ export const durations = {
   reduced: 150, // the fade that replaces morphs and staggers under reduce motion
   stagger: 50, // gap between items in a staggered entrance
   shimmer: 1200, // one skeleton sweep
+  // Onboarding
+  scene: 700, // from one scene to the next
+  ring: 1300, // the coin goes round while the counter runs
+  climb: 1500, // the coin rides the rocket
+  hops: 2600, // all four stair hops
 } as const;
 
 export const easings = {
   standard: Easing.bezier(0.2, 0, 0, 1),
   morph: Easing.bezier(0.65, 0, 0.35, 1),
+  scene: Easing.inOut(Easing.cubic),
+  out: Easing.out(Easing.cubic),
+  linear: Easing.linear,
 } as const;
 
 export const springs = {

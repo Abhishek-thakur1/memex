@@ -27,4 +27,7 @@ export const memeTiles = [
   '#B7862B',
 ] as const;
 
+/** Onboarding background, one per scene: violet-ink, ink, green-ink, deep violet, ink. */
+export const sceneInks = ['#120F21', '#0B0B0F', '#091610', '#15122A', '#0B0B0F'] as const;
+
 export type ColorToken = keyof typeof colors;

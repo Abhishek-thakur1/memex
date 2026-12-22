@@ -19,6 +19,9 @@ export const tabular = { fontVariant: ['tabular-nums'] } satisfies TextStyle;
 export const type = {
   // The hero is always a number, so it is Inter (as in the design), not Bricolage.
   hero: { fontFamily: fonts.bold, fontSize: 40, lineHeight: 48, ...tabular },
+  // Onboarding only: its scene titles and the counter in the ring.
+  headline: { fontFamily: fonts.displayHeavy, fontSize: 34, lineHeight: 38 },
+  counter: { fontFamily: fonts.bold, fontSize: 44, lineHeight: 52, ...tabular },
   display: { fontFamily: fonts.displayHeavy, fontSize: 28, lineHeight: 34 },
   title: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28 },
   heading: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26 },

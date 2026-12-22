@@ -11,4 +11,5 @@ export * from './Icon';
 export * from './PressableScale';
 export * from './Screen';
 export * from './Skeleton';
+export * from './TabBar';
 export * from './Text';

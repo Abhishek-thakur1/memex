@@ -1,0 +1,88 @@
+import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { colors, fonts, radii, sizes, space } from '@/src/theme';
+import { Body, Icon, Label, PressableScale } from '@/src/ui';
+
+type Props = { initial: string; streakDays: number; streakFreezes: number };
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+export function HomeHeader({ initial, streakDays, streakFreezes }: Props) {
+  return (
+    <View style={styles.header}>
+      <PressableScale
+        accessibilityLabel="Your profile"
+        style={styles.avatar}
+        onPress={() => router.push('/profile')}
+        // Development builds: long press opens the style guide.
+        onLongPress={__DEV__ ? () => router.push('/dev/ui') : undefined}
+      >
+        <Body style={styles.initial}>{initial}</Body>
+      </PressableScale>
+      <View style={styles.streak}>
+        <Icon name="streak" color="accent" size={space[16]} />
+        <Label>
+          {plural(streakDays, 'day')}
+          <Label color="text3"> · {plural(streakFreezes, 'freeze')}</Label>
+        </Label>
+      </View>
+      <PressableScale
+        accessibilityLabel="Activity, new items"
+        style={styles.bell}
+        onPress={() => router.push('/activity')}
+      >
+        <Icon name="bell" size={space[24]} />
+        <View style={styles.unread} />
+      </PressableScale>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[12],
+    paddingLeft: space[20],
+    paddingRight: space[12],
+    paddingVertical: space[12],
+  },
+  avatar: {
+    width: sizes.touch,
+    height: sizes.touch,
+    borderRadius: radii.pill,
+    borderWidth: sizes.stroke,
+    borderColor: colors.accent,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  initial: { fontFamily: fonts.bold },
+  streak: {
+    height: sizes.chip,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[8],
+    paddingHorizontal: space[12],
+    borderRadius: radii.chip,
+    backgroundColor: colors.surface,
+    borderWidth: sizes.hairline,
+    borderColor: colors.line,
+  },
+  bell: {
+    width: sizes.touch,
+    height: sizes.touch,
+    marginLeft: 'auto',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  unread: {
+    position: 'absolute',
+    top: space[8],
+    right: space[8],
+    width: sizes.dot,
+    height: sizes.dot,
+    borderRadius: radii.pill,
+    backgroundColor: colors.accent,
+  },
+});

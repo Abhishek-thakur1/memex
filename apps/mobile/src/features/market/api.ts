@@ -5,6 +5,33 @@ import type { Meme, MarketTab } from './types';
 //   return api<Meme[]>(`/memes?tab=${tab}`);
 const MOCK: Meme[] = [
   {
+    id: '6',
+    caption: 'Intern pushed to main',
+    creatorName: 'git_blame',
+    imageUrl: null,
+    price: 12.3,
+    change24h: -14.8,
+    spark: [14.4, 14.1, 13.9, 13.3, 12.9, 12.5, 12.3],
+  },
+  {
+    id: '3',
+    caption: 'No-ball in the last over',
+    creatorName: 'cover_drive',
+    imageUrl: null,
+    price: 15.92,
+    change24h: 12.4,
+    spark: [13, 12.8, 14, 14, 15, 15.4, 15.92],
+  },
+  {
+    id: '4',
+    caption: 'Chai over coffee, no debate',
+    creatorName: 'filter_kaapi',
+    imageUrl: null,
+    price: 10.84,
+    change24h: 2.1,
+    spark: [10.6, 10.5, 10.7, 10.6, 10.7, 10.8, 10.84],
+  },
+  {
     id: '1',
     caption: 'Nifty red, me green (in the face)',
     creatorName: 'chai_trader',
@@ -23,24 +50,6 @@ const MOCK: Meme[] = [
     spark: [12, 13, 12.8, 15.5, 16, 17.4, 18.4],
   },
   {
-    id: '3',
-    caption: 'No-ball in the last over again',
-    creatorName: 'cover_drive',
-    imageUrl: null,
-    price: 15.92,
-    change24h: 12.4,
-    spark: [13, 12.8, 14, 14, 15, 15.4, 15.92],
-  },
-  {
-    id: '4',
-    caption: 'Chai over coffee, no debate',
-    creatorName: 'filter_kaapi',
-    imageUrl: null,
-    price: 10.84,
-    change24h: 2.1,
-    spark: [10.6, 10.5, 10.7, 10.6, 10.7, 10.8, 10.84],
-  },
-  {
     id: '5',
     caption: 'Monday standup energy',
     creatorName: 'deploy_friday',
@@ -48,15 +57,6 @@ const MOCK: Meme[] = [
     price: 11.05,
     change24h: -6.3,
     spark: [11.8, 11.7, 11.8, 11.5, 11.3, 11.1, 11.05],
-  },
-  {
-    id: '6',
-    caption: 'Intern pushed straight to main',
-    creatorName: 'git_blame',
-    imageUrl: null,
-    price: 12.3,
-    change24h: -14.8,
-    spark: [14.4, 14.1, 13.9, 13.3, 12.9, 12.5, 12.3],
   },
 ];
 

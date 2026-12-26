@@ -1,21 +1,96 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { Placeholder } from '@/lib/Placeholder';
+import { OtpRequest } from '@memex/shared';
+import { Logo } from '@/features/auth/components/Logo';
+import { useRequestCode } from '@/features/auth/hooks';
+import { pendingLogin } from '@/features/auth/pending';
 import { space } from '@/theme';
-import { Button, Screen } from '@/ui';
+import { Body, Button, Caption, Display, FormScreen, Header, TextField } from '@/ui';
 
-// M1: email field → POST /auth/otp/request → 6-digit code → POST /auth/otp/verify
-// → store tokens (SecureStore) → onboarding (display name, terms, 18+ confirm).
 export default function SignInScreen() {
+  const [email, setEmail] = useState('');
+  const request = useRequestCode();
+  const address = OtpRequest.safeParse({ email: email.trim() });
+
+  const send = () => {
+    if (!address.success || request.isPending) return;
+    request.mutate(address.data, {
+      onSuccess: ({ resendInSeconds }) => {
+        pendingLogin.set({ email: address.data.email, resendIn: resendInSeconds });
+        router.push('/enter-code');
+      },
+    });
+  };
+
   return (
-    <Screen edges={['bottom']}>
-      <Placeholder title="Sign in" note="Email one-time code — M1" />
-      {/* TODO(brick-1): remove when real sign-in lands. It only keeps this screen from being a dead end. */}
-      <View style={styles.temporary}>
-        <Button label="Continue to app" onPress={() => router.replace('/')} />
+    <FormScreen
+      header={<Header onBack={() => router.replace('/onboarding')} />}
+      footer={
+        <>
+          <Button
+            label={request.isPending ? 'Sending…' : 'Send code'}
+            disabled={!address.success}
+            busy={request.isPending}
+            onPress={send}
+          />
+          <Caption style={styles.center}>
+            By continuing you agree to the{' '}
+            <Caption
+              accessibilityRole="link"
+              style={styles.link}
+              onPress={() => router.push('/legal/terms')}
+            >
+              Terms
+            </Caption>{' '}
+            and{' '}
+            <Caption
+              accessibilityRole="link"
+              style={styles.link}
+              onPress={() => router.push('/legal/privacy')}
+            >
+              Privacy Policy
+            </Caption>
+            .{'\n'}Virtual coins only · 18+
+          </Caption>
+        </>
+      }
+    >
+      <Logo />
+      <View style={styles.title}>
+        <Display accessibilityRole="header">What’s your email?</Display>
+        <Body color="text2">No password to remember. We’ll send you a 6-digit code.</Body>
       </View>
-    </Screen>
+      <TextField
+        label="Email"
+        placeholder="you@example.com"
+        value={email}
+        onChangeText={(text) => {
+          setEmail(text);
+          if (request.isError) request.reset();
+        }}
+        onSubmitEditing={send}
+        editable={!request.isPending}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="email"
+        returnKeyType="send"
+        tone={request.isError ? 'bad' : address.success ? 'good' : 'plain'}
+        hint={
+          request.isError
+            ? `${request.error.message} Try again.`
+            : address.success
+              ? '✓ Looks good'
+              : undefined
+        }
+      />
+    </FormScreen>
   );
 }
 
-const styles = StyleSheet.create({ temporary: { padding: space[24] } });
+const styles = StyleSheet.create({
+  title: { gap: space[8] },
+  center: { textAlign: 'center' },
+  link: { textDecorationLine: 'underline' },
+});

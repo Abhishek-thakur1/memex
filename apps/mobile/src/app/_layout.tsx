@@ -28,20 +28,16 @@ export default function RootLayout() {
         <StatusBar style="light" />
         <Stack
           screenOptions={{
+            headerShown: false,
             headerStyle: { backgroundColor: colors.ink },
             headerTintColor: colors.text,
             contentStyle: { backgroundColor: colors.ink },
           }}
         >
-          {/* TODO (M1): redirect to (auth) when there is no session */}
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="onboarding" options={{ headerShown: false }} />
-          <Stack.Screen name="(auth)/sign-in" options={{ headerShown: false }} />
-          <Stack.Screen name="meme/[id]" options={{ title: '' }} />
-          <Stack.Screen name="upload" options={{ presentation: 'modal', title: 'IPO a meme' }} />
-          <Stack.Screen name="profile" options={{ title: '' }} />
-          <Stack.Screen name="activity" options={{ title: '' }} />
-          <Stack.Screen name="dev/ui" options={{ title: 'Style guide' }} />
+          {/* Everything that needs an account. Its layout sends signed-out people away. */}
+          <Stack.Screen name="(app)" />
+          <Stack.Screen name="onboarding" />
+          <Stack.Screen name="dev/ui" options={{ title: 'Style guide', headerShown: true }} />
         </Stack>
       </QueryClientProvider>
     </GestureHandlerRootView>

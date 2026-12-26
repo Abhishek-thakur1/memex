@@ -1,0 +1,38 @@
+import { z } from 'zod';
+import { Coins, Id } from './common.ts';
+
+export const NetWorthRange = z.enum(['1D', '1W', '1M', 'ALL']);
+export type NetWorthRange = z.infer<typeof NetWorthRange>;
+
+export const Holding = z.object({
+  memeId: Id,
+  caption: z.string(),
+  imageUrl: z.string().nullable(),
+  shares: z.number().int().positive(),
+  avgPrice: Coins,
+  value: Coins,
+  profit: Coins,
+  changePct: z.number(),
+  spark: z.array(Coins),
+});
+export type Holding = z.infer<typeof Holding>;
+
+/** GET /v1/portfolio */
+export const Portfolio = z.object({
+  total: Coins,
+  coins: Coins,
+  memes: Coins,
+  /** Share of the total held in memes, 0 to 1. */
+  memesShare: z.number().min(0).max(1),
+  dayChangePct: z.number(),
+  /** Net worth over time for each range, oldest first. Every range ends at `total`. */
+  netWorth: z.record(NetWorthRange, z.array(Coins).min(1)),
+  holdings: z.array(Holding),
+  roastsLeft: z.number().int().nonnegative(),
+  streakDays: z.number().int().nonnegative(),
+  streakFreezes: z.number().int().nonnegative(),
+  questsDone: z.number().int().nonnegative(),
+  questsTotal: z.number().int().positive(),
+  dailyBonus: Coins,
+});
+export type Portfolio = z.infer<typeof Portfolio>;

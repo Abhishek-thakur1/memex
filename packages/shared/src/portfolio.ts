@@ -31,6 +31,10 @@ export const Portfolio = z.object({
   /** Net worth over time for each range, oldest first. Every range ends at `total`. */
   netWorth: z.record(NetWorthRange, z.array(Coins).min(1)),
   holdings: z.array(Holding),
+  /** False until the first trade: Home then helps you make it. */
+  hasTraded: z.boolean(),
+  /** Puts the dot on the bell. */
+  unreadActivity: z.boolean(),
   roastsLeft: z.number().int().nonnegative(),
   streakDays: z.number().int().nonnegative(),
   streakFreezes: z.number().int().nonnegative(),

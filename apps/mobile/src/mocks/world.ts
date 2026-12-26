@@ -7,6 +7,7 @@ import type {
   NotificationPrefs,
   TradeResult,
 } from '@memex/shared';
+import { currentUser } from '@/features/auth/session';
 import { costOf, priceAt, round1, round2, saleOf, supplyAt } from './curve';
 
 /**
@@ -96,168 +97,182 @@ const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOSt
 const HOUR = 60;
 const DAY = 24 * HOUR;
 
-export const world = {
-  balance: 11269.25,
-  memes: [
-    meme('6', 'Intern pushed to main', 'git_blame', 'pink', art.intern, 12.3, -14.8, 61, 48),
-    meme(
-      '3',
-      'No-ball in the last over again',
-      'cover_drive',
-      'green',
-      art.cricket,
-      15.92,
-      12.4,
-      97,
-      64,
-    ),
-    meme(
-      '4',
-      'Chai over coffee, no debate',
-      'filter_kaapi',
-      'yellow',
-      art.chai,
-      10.84,
-      2.1,
-      38,
-      29,
-    ),
-    meme(
-      '1',
-      'Nifty red, me green (in the face)',
-      'chai_trader',
-      'violet',
-      art.nifty,
-      24.18,
-      38.2,
-      214,
-      86,
-    ),
-    meme(
-      '2',
-      'Placement season vs my CGPA',
-      // Yours: see `mine` below.
-      '',
-      'violet',
-      art.placement,
-      18.4,
-      21.7,
-      143,
-      112,
-    ),
-    meme('5', 'Monday standup energy', 'deploy_friday', 'blue', art.standup, 11.05, -6.3, 52, 33),
-  ] as WorldMeme[],
-  /** memeId → shares and what they cost in total. */
-  positions: new Map<string, { shares: number; cost: number }>([
-    ['1', { shares: 120, cost: 2289.6 }],
-    ['2', { shares: 80, cost: 1288 }],
-    ['5', { shares: 60, cost: 744 }],
-    ['4', { shares: 55, cost: 577.5 }],
-  ]),
-  trades: [] as TradeResult[],
-  /** Idempotency key → trade id, so a retry never trades twice. */
-  tradeKeys: new Map<string, string>(),
-  rankToday: 42,
-  /** Net worth at 00:00 IST. Today's gain and the leaderboard count from here. */
-  dayOpen: 16182,
-  questsDone: 2,
-  following: new Set(['chai_trader', 'cover_drive']),
-  blocked: new Map<string, AvatarColor>([['spam_lord_99', 'orange']]),
-  prefs: { holdingsMove: true, listingResult: true, dailyBonus: false } as NotificationPrefs,
-  uploads: new Map<string, string>(),
-  listings: new Map<string, { listing: Listing; caption: string; imageKey: string; at: number }>(),
-  listingsLeft: 2,
-  activity: [
-    {
-      id: 'a1',
-      kind: 'meme_bought',
-      at: ago(5),
-      unread: true,
-      memeId: '2',
-      caption: 'Placement season vs my CGPA',
-      buyers: 12,
-      changePct: 21.7,
-    },
-    {
-      id: 'a2',
-      kind: 'followed',
-      at: ago(18),
-      unread: false,
-      username: 'dalal_doge',
-      rankToday: 1,
-      followingBack: false,
-    },
-    {
-      id: 'a3',
-      kind: 'rank_up',
-      at: ago(HOUR),
-      unread: true,
-      rank: 42,
-      placesToGo: 12,
-      milestone: 30,
-    },
-    {
-      id: 'a4',
-      kind: 'holding_moved',
-      at: ago(DAY + HOUR),
-      unread: false,
-      memeId: '5',
-      caption: 'Monday standup energy',
-      changePct: -13.3,
-      shares: 60,
-    },
-    {
-      id: 'a5',
-      kind: 'meme_listed',
-      at: ago(2 * DAY),
-      unread: false,
-      memeId: '2',
-      caption: 'Placement season vs my CGPA',
-    },
-    {
-      id: 'a6',
-      kind: 'quests_done',
-      at: ago(2 * DAY + HOUR),
-      unread: false,
-      quests: 3,
-      reward: 300,
-      streakDays: 3,
-    },
-  ] as ActivityItem[],
-};
+export const DEMO_ID = 'demo';
+export const DEMO_NAME = 'abhi_trades';
+const START = 10_000;
 
-/** The buys behind the starting positions, so History isn't empty and adds up. */
-const past: [string, number, number, number][] = [
-  ['4', 55, 577.5, 9 * DAY],
-  ['2', 80, 1288, 6 * DAY],
-  ['5', 60, 744, 3 * DAY],
-  ['1', 120, 2289.6, DAY + 3 * HOUR],
+const market = (demo: boolean): WorldMeme[] => [
+  meme('6', 'Intern pushed to main', 'git_blame', 'pink', art.intern, 12.3, -14.8, 61, 48),
+  meme(
+    '3',
+    'No-ball in the last over again',
+    'cover_drive',
+    'green',
+    art.cricket,
+    15.92,
+    12.4,
+    97,
+    64,
+  ),
+  meme('4', 'Chai over coffee, no debate', 'filter_kaapi', 'yellow', art.chai, 10.84, 2.1, 38, 29),
+  meme(
+    '1',
+    'Nifty red, me green (in the face)',
+    'chai_trader',
+    'violet',
+    art.nifty,
+    24.18,
+    38.2,
+    214,
+    86,
+  ),
+  meme(
+    '2',
+    'Placement season vs my CGPA',
+    // Posted by the demo trader.
+    demo ? '' : DEMO_NAME,
+    'violet',
+    art.placement,
+    18.4,
+    21.7,
+    143,
+    112,
+  ),
+  meme('5', 'Monday standup energy', 'deploy_friday', 'blue', art.standup, 11.05, -6.3, 52, 33),
 ];
-for (const [memeId, shares, total, minutes] of past) {
-  const m = world.memes.find((x) => x.id === memeId);
-  if (!m) continue;
-  world.trades.unshift({
-    trade: {
-      id: `t${memeId}`,
-      memeId,
-      caption: m.caption,
-      imageUrl: m.imageUrl,
-      side: 'buy',
-      shares,
-      avgPrice: round2(total / shares),
-      total,
-      at: ago(minutes),
-    },
-    change24h: changeOf(m),
-    holderNumber: m.holders,
-    rankBefore: 42,
-    rankAfter: 42,
-    questsDone: 1,
-    questsTotal: 3,
-    questReward: 300,
-    alertOn: true,
+
+const demoActivity = (): ActivityItem[] => [
+  {
+    id: 'a1',
+    kind: 'meme_bought',
+    at: ago(5),
+    unread: true,
+    memeId: '2',
+    caption: 'Placement season vs my CGPA',
+    buyers: 12,
+    changePct: 21.7,
+  },
+  {
+    id: 'a2',
+    kind: 'followed',
+    at: ago(18),
+    unread: false,
+    username: 'dalal_doge',
+    rankToday: 1,
+    followingBack: false,
+  },
+  {
+    id: 'a3',
+    kind: 'rank_up',
+    at: ago(HOUR),
+    unread: true,
+    rank: 42,
+    placesToGo: 12,
+    milestone: 30,
+  },
+  {
+    id: 'a4',
+    kind: 'holding_moved',
+    at: ago(DAY + HOUR),
+    unread: false,
+    memeId: '5',
+    caption: 'Monday standup energy',
+    changePct: -13.3,
+    shares: 60,
+  },
+  {
+    id: 'a5',
+    kind: 'meme_listed',
+    at: ago(2 * DAY),
+    unread: false,
+    memeId: '2',
+    caption: 'Placement season vs my CGPA',
+  },
+  {
+    id: 'a6',
+    kind: 'quests_done',
+    at: ago(2 * DAY + HOUR),
+    unread: false,
+    quests: 3,
+    reward: 300,
+    streakDays: 3,
+  },
+];
+
+/** The buys behind the demo holdings, so History isn't empty and adds up. */
+const PAST: [string, number, number, number][] = [
+  ['1', 120, 2289.6, DAY + 3 * HOUR],
+  ['5', 60, 744, 3 * DAY],
+  ['2', 80, 1288, 6 * DAY],
+  ['4', 55, 577.5, 9 * DAY],
+];
+
+const demoTrades = (memes: WorldMeme[]): TradeResult[] =>
+  PAST.flatMap(([memeId, shares, total, minutes]) => {
+    const m = memes.find((x) => x.id === memeId);
+    if (!m) return [];
+    return {
+      trade: {
+        id: `t${memeId}`,
+        memeId,
+        caption: m.caption,
+        imageUrl: m.imageUrl,
+        side: 'buy' as const,
+        shares,
+        avgPrice: round2(total / shares),
+        total,
+        at: ago(minutes),
+      },
+      change24h: changeOf(m),
+      holderNumber: m.holders,
+      rankBefore: 42,
+      rankAfter: 42,
+      questsDone: 1,
+      questsTotal: 3,
+      questReward: 300,
+      alertOn: true,
+    };
   });
+
+/** The demo trader has the design's portfolio. Everyone else starts with 10,000 coins, no more. */
+function open(demo: boolean) {
+  const memes = market(demo);
+  return {
+    demo,
+    balance: demo ? 11269.25 : START,
+    memes,
+    /** memeId → shares and what they cost in total. */
+    positions: new Map<string, { shares: number; cost: number }>(
+      demo
+        ? [...PAST].sort((a, b) => b[2] - a[2]).map(([id, shares, cost]) => [id, { shares, cost }])
+        : [],
+    ),
+    trades: demo ? demoTrades(memes) : [],
+    /** Idempotency key → trade id, so a retry never trades twice. */
+    tradeKeys: new Map<string, string>(),
+    /** Newcomers join the ranking near the bottom, with their first trade. */
+    rankToday: demo ? 42 : 97,
+    /** Net worth at 00:00 IST. Today's gain and the leaderboard count from here. */
+    dayOpen: demo ? 16182 : START,
+    questsDone: demo ? 2 : 0,
+    streakDays: demo ? 4 : 1,
+    following: new Set(demo ? ['chai_trader', 'cover_drive'] : []),
+    blocked: new Map<string, AvatarColor>(demo ? [['spam_lord_99', 'orange']] : []),
+    prefs: { holdingsMove: true, listingResult: true, dailyBonus: false } as NotificationPrefs,
+    uploads: new Map<string, string>(),
+    listings: new Map<
+      string,
+      { listing: Listing; caption: string; imageKey: string; at: number }
+    >(),
+    listingsLeft: demo ? 2 : 3,
+    activity: demo ? demoActivity() : [],
+  };
 }
+
+export const world = open(currentUser()?.id === DEMO_ID);
+
+/** Signing in starts the mock server over for that account. */
+export const openAccount = (demo: boolean) => void Object.assign(world, open(demo));
 
 /** Coins plus what every holding would pay if it were sold now, along the curve. */
 export function netWorth(): number {

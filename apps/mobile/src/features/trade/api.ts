@@ -90,7 +90,8 @@ export const placeTrade = (request: TradeRequest) =>
 
     const rankBefore = world.rankToday;
     if (side === 'buy') world.rankToday = Math.max(31, rankBefore - 3);
-    world.questsDone = 3;
+    // A first trade is one quest of three. The demo trader had the other two done.
+    world.questsDone = world.demo ? 3 : Math.max(1, world.questsDone);
     const result: TradeResult = {
       trade: {
         id: `t${Date.now()}`,
@@ -107,7 +108,7 @@ export const placeTrade = (request: TradeRequest) =>
       holderNumber: side === 'buy' ? m.holders : null,
       rankBefore,
       rankAfter: world.rankToday,
-      questsDone: 3,
+      questsDone: world.questsDone,
       questsTotal: 3,
       questReward: 300,
       alertOn: m.alertOn,

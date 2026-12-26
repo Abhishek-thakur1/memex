@@ -3,9 +3,9 @@ import { router } from 'expo-router';
 import type { Portfolio } from '@memex/shared';
 import { HoldingCard } from '@/features/portfolio/components/HoldingCard';
 import { NetWorth } from '@/features/portfolio/components/NetWorth';
-
 import { fonts, radii, sizes, space } from '@/theme';
 import { Body, Button, Card, Entrance, Heading, Label, PressableScale, Skeleton } from '@/ui';
+import { FirstTrade } from './FirstTrade';
 import { HomeHeader } from './HomeHeader';
 
 function SectionTitle({
@@ -32,25 +32,9 @@ function SectionTitle({
   );
 }
 
-/** Everything above the Trending rows. It scrolls with them as the list's header. */
-export function MarketTop({ data, entering }: { data: Portfolio; entering: boolean }) {
+function Holdings({ data, entering }: { data: Portfolio; entering: boolean }) {
   return (
-    <View>
-      <HomeHeader streakDays={data.streakDays} streakFreezes={data.streakFreezes} />
-      <NetWorth series={data.netWorth} />
-      <Entrance index={0} enabled={entering} style={styles.padded}>
-        <Card style={styles.bonus}>
-          <Body style={styles.strong}>
-            Daily bonus
-            <Body color="text3">
-              {' '}
-              · quests {data.questsDone}/{data.questsTotal}
-            </Body>
-          </Body>
-          {/* Claiming is brick 6: coins are only ever added by the server. */}
-          <Button label={`Claim +${data.dailyBonus}`} compact />
-        </Card>
-      </Entrance>
+    <>
       <SectionTitle
         title="Your holdings"
         link="See all"
@@ -70,6 +54,40 @@ export function MarketTop({ data, entering }: { data: Portfolio; entering: boole
           </Entrance>
         ))}
       </ScrollView>
+    </>
+  );
+}
+
+/** Everything above the Trending rows. It scrolls with them as the list's header. */
+export function MarketTop({ data, entering }: { data: Portfolio; entering: boolean }) {
+  return (
+    <View>
+      <HomeHeader
+        streakDays={data.streakDays}
+        streakFreezes={data.streakFreezes}
+        unread={data.unreadActivity}
+      />
+      <NetWorth series={data.netWorth} />
+      <Entrance index={0} enabled={entering} style={styles.padded}>
+        <Card style={styles.bonus}>
+          <Body style={styles.strong}>
+            Daily bonus
+            <Body color="text3">
+              {' '}
+              · quests {data.questsDone}/{data.questsTotal}
+            </Body>
+          </Body>
+          {/* Claiming is brick 6: coins are only ever added by the server. */}
+          <Button label={`Claim +${data.dailyBonus}`} compact />
+        </Card>
+      </Entrance>
+      {data.hasTraded ? (
+        <Holdings data={data} entering={entering} />
+      ) : (
+        <Entrance index={1} enabled={entering} style={styles.padded}>
+          <FirstTrade />
+        </Entrance>
+      )}
       <SectionTitle
         title="Trending now"
         link="Swipe all"

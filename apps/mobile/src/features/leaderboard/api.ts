@@ -63,9 +63,13 @@ export const fetchLeaderboard = (tab: LeaderboardTab) =>
     () => {
       const username = currentUser()?.username ?? 'you';
       const gain = gainToday();
+      // You join the ranking with your first trade.
+      const ranked = world.trades.length > 0;
       const blocked = (name: string) => world.blocked.has(name);
       if (tab === 'friends') {
-        const all = [...FRIENDS, [username, gain] as [string, number]]
+        const friends = FRIENDS.filter(([name]) => world.demo || world.following.has(name));
+        const mine: [string, number][] = ranked && friends.length > 0 ? [[username, gain]] : [];
+        const all = [...friends, ...mine]
           .filter(([name]) => !blocked(name))
           .sort((a, b) => b[1] - a[1])
           .map(([name, gainPct], i) => ({
@@ -78,28 +82,33 @@ export const fetchLeaderboard = (tab: LeaderboardTab) =>
         const next = all[at - 1];
         return {
           entries: all,
-          you: {
-            rank: at + 1,
-            gainPct: gain,
-            next: next
-              ? {
-                  rank: next.rank,
-                  username: next.username,
-                  gapPct: round1(next.gainPct - gain),
-                  progress: Math.min(1, Math.max(0, gain / next.gainPct)),
-                }
-              : null,
-          },
+          you:
+            at < 0
+              ? null
+              : {
+                  rank: at + 1,
+                  gainPct: gain,
+                  next: next
+                    ? {
+                        rank: next.rank,
+                        username: next.username,
+                        gapPct: round1(next.gainPct - gain),
+                        progress: Math.min(1, Math.max(0, gain / next.gainPct)),
+                      }
+                    : null,
+                },
         };
       }
       const today = tab === 'today';
-      const rank = today ? world.rankToday : 58;
-      const gainPct = today ? gain : 69;
+      // Unranked traders sit just outside the 100, where nobody sees them.
+      const rank = !ranked ? 101 : today || !world.demo ? world.rankToday : 58;
+      const gainPct = today || !world.demo ? gain : 69;
       const entries = top100(today ? 1 : 9, {
         rank,
         gainPct: today ? gainPct : gainPct / 9,
         username,
       }).map((e) => (e.isYou ? { ...e, gainPct } : e));
+      if (!ranked) return { entries, you: null };
       const next = entries[rank - 2]!;
       return {
         entries,

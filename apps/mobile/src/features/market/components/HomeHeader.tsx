@@ -4,11 +4,11 @@ import { useSession } from '@/features/auth/session';
 import { colors, fonts, radii, sizes, space } from '@/theme';
 import { Body, Icon, Label, PressableScale } from '@/ui';
 
-type Props = { streakDays: number; streakFreezes: number };
+type Props = { streakDays: number; streakFreezes: number; unread: boolean };
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-export function HomeHeader({ streakDays, streakFreezes }: Props) {
+export function HomeHeader({ streakDays, streakFreezes, unread }: Props) {
   const user = useSession();
   return (
     <View style={styles.header}>
@@ -29,12 +29,12 @@ export function HomeHeader({ streakDays, streakFreezes }: Props) {
         </Label>
       </View>
       <PressableScale
-        accessibilityLabel="Activity, new items"
+        accessibilityLabel={unread ? 'Activity, new items' : 'Activity'}
         style={styles.bell}
         onPress={() => router.push('/activity')}
       >
         <Icon name="bell" size={space[24]} />
-        <View style={styles.unread} />
+        {unread && <View style={styles.unread} />}
       </PressableScale>
     </View>
   );

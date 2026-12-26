@@ -23,6 +23,15 @@ export const useMockMode = () =>
     () => mode,
   );
 
+const FASTEST = 300;
+const SLOWEST = 600;
+
+/** 300 to 600 ms, whatever Math.random returns. One emulator gave huge numbers: endless waits. */
+export function mockDelay(random = Math.random()): number {
+  const ms = FASTEST + random * (SLOWEST - FASTEST);
+  return Number.isNaN(ms) ? SLOWEST : Math.min(SLOWEST, Math.max(FASTEST, ms));
+}
+
 /**
  * Answers like the real API: after 300 to 600 ms, checked against the shared schema, or with an
  * ApiError. `empty` is what a brand-new account would get.
@@ -32,7 +41,7 @@ export async function respond<T>(
   answer: () => T,
   empty?: () => T,
 ): Promise<T> {
-  await new Promise((r) => setTimeout(r, mode === 'slow' ? 4000 : 300 + Math.random() * 300));
+  await new Promise((r) => setTimeout(r, mode === 'slow' ? 4000 : mockDelay()));
   if (mode === 'error') throw new ApiError(503, 'UNAVAILABLE', 'Can’t reach MemeX right now.');
   return schema.parse(mode === 'empty' && empty ? empty() : answer());
 }

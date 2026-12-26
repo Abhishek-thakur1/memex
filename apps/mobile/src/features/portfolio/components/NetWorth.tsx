@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { NetWorthRange, Portfolio } from '@memex/shared';
 import { coins, delta } from '@/lib/format';
 import { colors, radii, space } from '@/theme';
 import { AnimatedChartLine, AnimatedNumber, Body, Caption, Chip, Num } from '@/ui';
-import type { PortfolioSummary, Range } from '../types';
 
-const RANGES: { key: Range; period: string }[] = [
+const RANGES: { key: NetWorthRange; period: string }[] = [
   { key: '1D', period: 'today' },
   { key: '1W', period: 'past week' },
   { key: '1M', period: 'past month' },
@@ -13,8 +13,8 @@ const RANGES: { key: Range; period: string }[] = [
 ];
 
 /** The big number, its change line and the chart. All three follow the finger while scrubbing. */
-export function NetWorth({ series }: { series: PortfolioSummary['netWorth'] }) {
-  const [range, setRange] = useState<Range>('1D');
+export function NetWorth({ series }: { series: Portfolio['netWorth'] }) {
+  const [range, setRange] = useState<NetWorthRange>('1D');
   const [scrubbed, setScrubbed] = useState<number | null>(null);
 
   const data = series[range];

@@ -6,7 +6,7 @@ import { MemeRow } from '@/features/market/components/MemeRow';
 import { useMemes } from '@/features/market/hooks';
 import { usePortfolio } from '@/features/portfolio/hooks';
 import { durations, space } from '@/theme';
-import { Body, Button, Disclaimer, Entrance, Screen } from '@/ui';
+import { Disclaimer, Entrance, ErrorState, Screen, StateView } from '@/ui';
 
 /** Trending rows follow the bonus row and the holdings cards in the stagger. */
 const FIRST_ROW = 4;
@@ -34,10 +34,11 @@ export default function MarketScreen() {
     return (
       <Screen>
         {portfolio.isError || memes.isError ? (
-          <View style={styles.error}>
-            <Body color="text2">Couldn’t load the market.</Body>
-            <Button label="Try again" variant="secondary" onPress={refetch} />
-          </View>
+          <ErrorState
+            what="the market"
+            onRetry={refetch}
+            busy={portfolio.isFetching || memes.isFetching}
+          />
         ) : (
           <MarketSkeleton />
         )}
@@ -56,6 +57,13 @@ export default function MarketScreen() {
           </Entrance>
         )}
         ListHeaderComponent={<MarketTop data={portfolio.data} entering={entering} />}
+        ListEmptyComponent={
+          <StateView
+            icon="market"
+            title="No memes listed yet"
+            note="Be the first: tap + to list one."
+          />
+        }
         ListFooterComponent={
           <View style={styles.footer}>
             <Disclaimer />
@@ -71,5 +79,4 @@ export default function MarketScreen() {
 
 const styles = StyleSheet.create({
   footer: { paddingHorizontal: space[20], paddingVertical: space[24] },
-  error: { flex: 1, justifyContent: 'center', padding: space[20], gap: space[16] },
 });

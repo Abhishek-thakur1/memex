@@ -1,13 +1,15 @@
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import { useSession } from '@/features/auth/session';
 import { colors, fonts, radii, sizes, space } from '@/theme';
 import { Body, Icon, Label, PressableScale } from '@/ui';
 
-type Props = { initial: string; streakDays: number; streakFreezes: number };
+type Props = { streakDays: number; streakFreezes: number };
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-export function HomeHeader({ initial, streakDays, streakFreezes }: Props) {
+export function HomeHeader({ streakDays, streakFreezes }: Props) {
+  const user = useSession();
   return (
     <View style={styles.header}>
       <PressableScale
@@ -17,7 +19,7 @@ export function HomeHeader({ initial, streakDays, streakFreezes }: Props) {
         // Development builds: long press opens the style guide.
         onLongPress={__DEV__ ? () => router.push('/dev/ui') : undefined}
       >
-        <Body style={styles.initial}>{initial}</Body>
+        <Body style={styles.initial}>{(user?.username?.[0] ?? '?').toUpperCase()}</Body>
       </PressableScale>
       <View style={styles.streak}>
         <Icon name="streak" color="accent" size={space[16]} />

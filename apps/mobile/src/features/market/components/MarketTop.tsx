@@ -1,8 +1,9 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import type { Portfolio } from '@memex/shared';
 import { HoldingCard } from '@/features/portfolio/components/HoldingCard';
 import { NetWorth } from '@/features/portfolio/components/NetWorth';
-import type { PortfolioSummary } from '@/features/portfolio/types';
+
 import { fonts, radii, sizes, space } from '@/theme';
 import { Body, Button, Card, Entrance, Heading, Label, PressableScale, Skeleton } from '@/ui';
 import { HomeHeader } from './HomeHeader';
@@ -32,10 +33,10 @@ function SectionTitle({
 }
 
 /** Everything above the Trending rows. It scrolls with them as the list's header. */
-export function MarketTop({ data, entering }: { data: PortfolioSummary; entering: boolean }) {
+export function MarketTop({ data, entering }: { data: Portfolio; entering: boolean }) {
   return (
     <View>
-      <HomeHeader initial="A" streakDays={data.streakDays} streakFreezes={data.streakFreezes} />
+      <HomeHeader streakDays={data.streakDays} streakFreezes={data.streakFreezes} />
       <NetWorth series={data.netWorth} />
       <Entrance index={0} enabled={entering} style={styles.padded}>
         <Card style={styles.bonus}>
@@ -60,6 +61,9 @@ export function MarketTop({ data, entering }: { data: PortfolioSummary; entering
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.holdings}
       >
+        {data.holdings.length === 0 && (
+          <Body color="text3">Nothing yet. Buy a meme below to get started.</Body>
+        )}
         {data.holdings.map((h, i) => (
           <Entrance key={h.memeId} index={i + 1} enabled={entering}>
             <HoldingCard holding={h} />

@@ -1,13 +1,13 @@
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import type { Holding } from '@memex/shared';
 import { MemeTile } from '@/features/market/components/MemeTile';
 import { coins, pct } from '@/lib/format';
 import { fonts, sizes, space } from '@/theme';
 import { Card, Change, Label, Num, PressableScale } from '@/ui';
-import type { Holding } from '../types';
 
 export function HoldingCard({ holding }: { holding: Holding }) {
-  const { memeId, caption, value, changePct } = holding;
+  const { memeId, caption, imageUrl, value, changePct } = holding;
   return (
     <PressableScale
       accessibilityLabel={`${caption}, worth ${coins(value)} coins, ${pct(changePct)}`}
@@ -15,7 +15,7 @@ export function HoldingCard({ holding }: { holding: Holding }) {
     >
       <Card style={styles.card}>
         <View style={styles.top}>
-          <MemeTile id={memeId} size={sizes.tile} />
+          <MemeTile id={memeId} imageUrl={imageUrl} size={sizes.tile} />
           <Label numberOfLines={1} style={styles.caption}>
             {caption}
           </Label>

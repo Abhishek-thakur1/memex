@@ -1,5 +1,7 @@
 // TODO(brick-5): replace these drafts with the reviewed text. Google Play also needs the privacy
 // policy and the account deletion page on the web.
+export const SUPPORT_EMAIL = 'support@memexchange.in';
+
 export const LEGAL = {
   terms: {
     title: 'Terms',
@@ -14,6 +16,7 @@ export const LEGAL = {
         'No hateful, sexual or violent memes. No real people, logos, copyrighted characters or personal information. Every meme is checked before it is listed.',
       ],
       ['Not advice', 'Prices follow a formula in the game. Nothing here is financial advice.'],
+      ['Contact', `Questions about these terms: ${SUPPORT_EMAIL}`],
     ],
   },
   privacy: {
@@ -25,6 +28,7 @@ export const LEGAL = {
       ],
       ['Where it is', 'On servers in Mumbai, India.'],
       ['Leaving', 'You can delete your account in Profile at any time.'],
+      ['Contact', `Questions about your data: ${SUPPORT_EMAIL}`],
     ],
   },
   guidelines: {
@@ -35,6 +39,7 @@ export const LEGAL = {
         'Report and block',
         'Use the flag on any meme to report it. Block a trader and you won’t see their memes again.',
       ],
+      ['Contact', `Think we got a decision wrong? Write to ${SUPPORT_EMAIL}`],
     ],
   },
 } as const satisfies Record<

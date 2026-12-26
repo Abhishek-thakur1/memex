@@ -1,8 +1,10 @@
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { router } from 'expo-router';
 import { SettingsRow } from '@/features/profile/SettingsRow';
-import { LEGAL, type LegalDoc } from '@/features/settings/legal';
+import { LEGAL, SUPPORT_EMAIL, type LegalDoc } from '@/features/settings/legal';
 import { Caption, Disclaimer, FormScreen, Header } from '@/ui';
+
+const writeToSupport = () => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => {});
 
 export default function HelpScreen() {
   return (
@@ -15,9 +17,10 @@ export default function HelpScreen() {
             onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc } })}
           />
         ))}
+        <SettingsRow label="Contact support" onPress={() => void writeToSupport()} />
       </View>
-      {/* TODO(brick-5): a support address. Google Play needs one on the listing too. */}
-      <Caption>A way to contact us is coming before launch.</Caption>
+      {/* Shown as well, for phones with no mail app. */}
+      <Caption selectable>{SUPPORT_EMAIL}</Caption>
       <Disclaimer />
     </FormScreen>
   );

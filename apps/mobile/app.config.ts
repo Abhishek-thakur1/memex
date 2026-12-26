@@ -24,6 +24,8 @@ const config: ExpoConfig = {
       monochromeImage: './assets/images/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    // Asked for only after "Allow notifications" is tapped.
+    permissions: ['android.permission.POST_NOTIFICATIONS'],
   },
   web: {
     output: 'server',
@@ -40,6 +42,14 @@ const config: ExpoConfig = {
       },
     ],
     'expo-secure-store',
+    [
+      'expo-image-picker',
+      {
+        photosPermission: 'MemeX needs your photos so you can pick a meme to list.',
+        cameraPermission: 'MemeX needs the camera so you can photograph a meme to list.',
+        microphonePermission: false,
+      },
+    ],
   ],
   experiments: {
     typedRoutes: true,

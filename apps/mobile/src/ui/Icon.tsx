@@ -12,6 +12,19 @@ const icons = {
   coin: { android: 'toll', ios: 'circle.circle' },
   done: { android: 'check', ios: 'checkmark' },
   add: { android: 'add', ios: 'plus' },
+  remove: { android: 'remove', ios: 'minus' },
+  close: { android: 'close', ios: 'xmark' },
+  left: { android: 'chevron_left', ios: 'chevron.left' },
+  right: { android: 'chevron_right', ios: 'chevron.right' },
+  arrow: { android: 'arrow_forward', ios: 'arrow.right' },
+  down: { android: 'trending_down', ios: 'chart.line.downtrend.xyaxis' },
+  flag: { android: 'flag', ios: 'flag' },
+  more: { android: 'more_horiz', ios: 'ellipsis' },
+  like: { android: 'favorite', ios: 'heart' },
+  share: { android: 'ios_share', ios: 'square.and.arrow.up' },
+  block: { android: 'block', ios: 'nosign' },
+  photo: { android: 'image', ios: 'photo' },
+  camera: { android: 'photo_camera', ios: 'camera' },
 } as const satisfies Record<string, SymbolViewProps['name']>;
 
 export type IconName = keyof typeof icons;

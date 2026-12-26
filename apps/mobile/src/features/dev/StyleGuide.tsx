@@ -1,9 +1,12 @@
 import { useState, type PropsWithChildren } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { router } from 'expo-router';
 import { useReducedMotion } from 'react-native-reanimated';
 import { forgetOnboarding } from '@/features/onboarding/seen';
 import { HealthLine } from '@/features/health/components/HealthLine';
+import { MOCK_MODES, setMockMode, useMockMode } from '@/mocks/respond';
 import { coins } from '@/lib/format';
 import {
   colors,
@@ -19,11 +22,14 @@ import {
 import {
   AnimatedChartLine,
   AnimatedNumber,
+  Avatar,
   Body,
+  BottomSheet,
   Button,
   Caption,
   Card,
   Change,
+  CheckCard,
   Chip,
   Disclaimer,
   Display,
@@ -34,8 +40,14 @@ import {
   Icon,
   Label,
   Num,
+  PickChip,
+  ProgressBar,
+  Segments,
   Skeleton,
+  Sparkline,
+  TextField,
   Title,
+  ToggleRow,
   type IconName,
 } from '@/ui';
 
@@ -72,6 +84,7 @@ export function StyleGuide() {
           router.replace('/onboarding');
         }}
       />
+      <MockServer />
       <Section title="Colour">
         {(Object.keys(colors) as ColorToken[]).map((name) => (
           <View key={name} style={styles.row}>
@@ -131,6 +144,7 @@ export function StyleGuide() {
         <Button label="Not enough coins" disabled />
         <Button label="Claim +500" compact style={styles.start} />
       </Section>
+      <Controls />
       <Section title="Haptics">
         <View style={styles.wrap}>
           {(['selection', 'tick', 'confirm', 'success'] as const).map((h) => (
@@ -161,6 +175,76 @@ export function StyleGuide() {
       </Section>
       <Disclaimer />
     </ScrollView>
+  );
+}
+
+/** Forces every mock request to be slow, empty or failing, to see those states on any screen. */
+function MockServer() {
+  const mode = useMockMode();
+  const client = useQueryClient();
+  return (
+    <Section title="Mock server: pick one, then go back to any screen">
+      <View style={styles.wrap}>
+        {MOCK_MODES.map((m) => (
+          <Chip
+            key={m}
+            label={m}
+            selected={m === mode}
+            onPress={() => {
+              setMockMode(m);
+              void client.resetQueries();
+            }}
+          />
+        ))}
+      </View>
+    </Section>
+  );
+}
+
+const TABS = [
+  { key: 'one', label: 'Today' },
+  { key: 'two', label: 'All-time' },
+] as const;
+
+function Controls() {
+  const [on, setOn] = useState(true);
+  const [tab, setTab] = useState<'one' | 'two'>('one');
+  const [text, setText] = useState('');
+  const [sheet, setSheet] = useState(false);
+  return (
+    <Section title="Controls">
+      <TextField
+        label="Text field"
+        counter={`${text.length}/20`}
+        placeholder="Type here"
+        value={text}
+        maxLength={20}
+        onChangeText={setText}
+        hint="The hint turns green or red"
+      />
+      <Segments options={TABS} value={tab} onChange={setTab} />
+      <ToggleRow label="Toggle" note="With a note" value={on} onChange={setOn} />
+      <CheckCard label="Check card" note="Something to agree to" checked={on} onChange={setOn} />
+      <View style={styles.wrap}>
+        <PickChip label="Pick chip" selected={on} onPress={() => setOn(!on)} />
+        <Avatar name="Abhi" color="violet" />
+        <Avatar name="Doge" ring={colors.gold} />
+        <Sparkline data={SHAPES.Rise} up />
+        <Sparkline data={SHAPES.Fall} up={false} />
+      </View>
+      <ProgressBar value={on ? 0.7 : 0.2} label="Sample progress" />
+      <Button label="Open bottom sheet" variant="secondary" onPress={() => setSheet(true)} />
+      <Modal visible={sheet} transparent statusBarTranslucent navigationBarTranslucent>
+        <GestureHandlerRootView style={styles.grow}>
+          {sheet && (
+            <BottomSheet label="Sample sheet" onClosed={() => setSheet(false)}>
+              <Title>Bottom sheet</Title>
+              <Body color="text2">Drag it down, tap outside, or press back.</Body>
+            </BottomSheet>
+          )}
+        </GestureHandlerRootView>
+      </Modal>
+    </Section>
   );
 }
 

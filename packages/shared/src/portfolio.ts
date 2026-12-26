@@ -10,6 +10,7 @@ export const Holding = z.object({
   imageUrl: z.string().nullable(),
   shares: z.number().int().positive(),
   avgPrice: Coins,
+  /** What selling every share would pay now, along the curve. Not price × shares. */
   value: Coins,
   profit: Coins,
   changePct: z.number(),
@@ -19,8 +20,10 @@ export type Holding = z.infer<typeof Holding>;
 
 /** GET /v1/portfolio */
 export const Portfolio = z.object({
+  /** Net worth: `coins` plus `memes`. */
   total: Coins,
   coins: Coins,
+  /** The sell value of every holding. The leaderboard ranks on the same number. */
   memes: Coins,
   /** Share of the total held in memes, 0 to 1. */
   memesShare: z.number().min(0).max(1),

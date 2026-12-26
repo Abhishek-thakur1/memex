@@ -7,7 +7,7 @@ import type {
   NotificationPrefs,
   TradeResult,
 } from '@memex/shared';
-import { costOf, priceAt, round1, round2, supplyAt } from './curve';
+import { costOf, priceAt, round1, round2, saleOf, supplyAt } from './curve';
 
 /**
  * The whole mock server's memory: one account and one market, shared by every feature's api.ts,
@@ -158,7 +158,8 @@ export const world = {
   /** Idempotency key → trade id, so a retry never trades twice. */
   tradeKeys: new Map<string, string>(),
   rankToday: 42,
-  gainToday: 3.6,
+  /** Net worth at 00:00 IST. Today's gain and the leaderboard count from here. */
+  dayOpen: 16182,
   questsDone: 2,
   following: new Set(['chai_trader', 'cover_drive']),
   blocked: new Map<string, AvatarColor>([['spam_lord_99', 'orange']]),
@@ -202,7 +203,7 @@ export const world = {
       unread: false,
       memeId: '5',
       caption: 'Monday standup energy',
-      changePct: -10.9,
+      changePct: -13.3,
       shares: 60,
     },
     {
@@ -257,6 +258,19 @@ for (const [memeId, shares, total, minutes] of past) {
     alertOn: true,
   });
 }
+
+/** Coins plus what every holding would pay if it were sold now, along the curve. */
+export function netWorth(): number {
+  let total = world.balance;
+  for (const [memeId, { shares }] of world.positions) {
+    const m = world.memes.find((x) => x.id === memeId);
+    if (m) total += saleOf(m.supply, shares);
+  }
+  return round2(total);
+}
+
+/** The one number behind Home, Portfolio and the leaderboard. */
+export const gainToday = () => round1((netWorth() / world.dayOpen - 1) * 100);
 
 export function changeOf(m: WorldMeme): number {
   return round1((priceAt(m.supply) / m.open - 1) * 100);

@@ -2,7 +2,7 @@ import { Leaderboard, type LeaderboardTab } from '@memex/shared';
 import { currentUser } from '@/features/auth/session';
 import { round1 } from '@/mocks/curve';
 import { respond } from '@/mocks/respond';
-import { world } from '@/mocks/world';
+import { gainToday, world } from '@/mocks/world';
 
 const TOP = [
   'dalal_doge',
@@ -62,9 +62,10 @@ export const fetchLeaderboard = (tab: LeaderboardTab) =>
     Leaderboard,
     () => {
       const username = currentUser()?.username ?? 'you';
+      const gain = gainToday();
       const blocked = (name: string) => world.blocked.has(name);
       if (tab === 'friends') {
-        const all = [...FRIENDS, [username, world.gainToday] as [string, number]]
+        const all = [...FRIENDS, [username, gain] as [string, number]]
           .filter(([name]) => !blocked(name))
           .sort((a, b) => b[1] - a[1])
           .map(([name, gainPct], i) => ({
@@ -79,13 +80,13 @@ export const fetchLeaderboard = (tab: LeaderboardTab) =>
           entries: all,
           you: {
             rank: at + 1,
-            gainPct: world.gainToday,
+            gainPct: gain,
             next: next
               ? {
                   rank: next.rank,
                   username: next.username,
-                  gapPct: round1(next.gainPct - world.gainToday),
-                  progress: world.gainToday / next.gainPct,
+                  gapPct: round1(next.gainPct - gain),
+                  progress: Math.min(1, Math.max(0, gain / next.gainPct)),
                 }
               : null,
           },
@@ -93,7 +94,7 @@ export const fetchLeaderboard = (tab: LeaderboardTab) =>
       }
       const today = tab === 'today';
       const rank = today ? world.rankToday : 58;
-      const gainPct = today ? world.gainToday : 69;
+      const gainPct = today ? gain : 69;
       const entries = top100(today ? 1 : 9, {
         rank,
         gainPct: today ? gainPct : gainPct / 9,

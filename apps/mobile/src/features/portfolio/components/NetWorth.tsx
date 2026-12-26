@@ -29,7 +29,7 @@ export function NetWorth({ series }: { series: Portfolio['netWorth'] }) {
     <View>
       <View style={styles.text}>
         <View style={styles.labelRow}>
-          <Body color="text2">Net worth</Body>
+          <Body color="text2">Net worth · sell value</Body>
           <View style={styles.tag}>
             <Caption color="text2">virtual coins</Caption>
           </View>
@@ -42,7 +42,7 @@ export function NetWorth({ series }: { series: Portfolio['netWorth'] }) {
       </View>
       <AnimatedChartLine
         data={data}
-        accessibilityLabel={`Net worth ${period}: ${coins(latest)} coins, ${delta(change, percent)}`}
+        accessibilityLabel={`Net worth, sell value, ${period}: ${coins(latest)} coins, ${delta(change, percent)}`}
         onScrub={setScrubbed}
         onScrubEnd={() => setScrubbed(null)}
       />

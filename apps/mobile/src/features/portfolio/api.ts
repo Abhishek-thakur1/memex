@@ -1,20 +1,20 @@
 import { Portfolio } from '@memex/shared';
-import { priceAt, round1, round2 } from '@/mocks/curve';
+import { round1, round2, saleOf } from '@/mocks/curve';
 import { respond } from '@/mocks/respond';
-import { world } from '@/mocks/world';
+import { gainToday, netWorth, world } from '@/mocks/world';
 
 /** Net worth so far, without the current value, which is worked out below. */
 const PAST = {
   '1D': [
-    16322, 16361, 16356, 16384, 16402, 16345, 16308, 16362, 16424, 16441, 16492, 16573, 16574,
-    16508, 16506, 16546, 16548, 16569, 16676, 16761, 16748, 16736, 16770, 16754,
+    16182, 16221, 16216, 16244, 16262, 16205, 16168, 16222, 16284, 16301, 16352, 16433, 16434,
+    16368, 16366, 16406, 16408, 16429, 16536, 16621, 16608, 16596, 16630, 16614,
   ],
-  '1W': [17480, 17395, 17510, 17620, 17466, 17302, 17340, 17188, 17050, 17122, 16980, 16810, 16744],
+  '1W': [17340, 17255, 17370, 17480, 17326, 17162, 17200, 17048, 16910, 16982, 16840, 16670, 16604],
   '1M': [
-    13250, 13410, 13380, 13720, 14105, 13960, 14230, 14810, 15240, 15090, 15530, 15980, 15860,
-    16240, 16710, 17150, 17480, 17510, 17188, 16980,
+    13110, 13270, 13240, 13580, 13965, 13820, 14090, 14670, 15100, 14950, 15390, 15840, 15720,
+    16100, 16570, 17010, 17340, 17370, 17048, 16840,
   ],
-  ALL: [10000, 10120, 9840, 9610, 10350, 11240, 11020, 12180, 13250, 14105, 15240, 17480],
+  ALL: [10000, 9980, 9700, 9470, 10210, 11100, 10880, 12040, 13110, 13965, 15100, 17340],
 };
 
 const REST = {
@@ -29,7 +29,7 @@ function answer(): Portfolio {
   const holdings = [...world.positions].flatMap(([memeId, held]) => {
     const m = world.memes.find((x) => x.id === memeId);
     if (!m) return [];
-    const value = round2(held.shares * priceAt(m.supply));
+    const value = saleOf(m.supply, held.shares);
     return {
       memeId,
       caption: m.caption,
@@ -43,14 +43,14 @@ function answer(): Portfolio {
     };
   });
   const memes = round2(holdings.reduce((sum, h) => sum + h.value, 0));
-  const total = round2(world.balance + memes);
+  const total = netWorth();
   return {
     ...REST,
     total,
     coins: world.balance,
     memes,
     memesShare: total === 0 ? 0 : memes / total,
-    dayChangePct: round1((total / PAST['1D'][0]! - 1) * 100),
+    dayChangePct: gainToday(),
     netWorth: {
       '1D': [...PAST['1D'], total],
       '1W': [...PAST['1W'], total],

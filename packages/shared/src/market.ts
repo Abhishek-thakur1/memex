@@ -27,6 +27,7 @@ export const MemeList = z.array(Meme);
 export const Position = z.object({
   shares: z.number().int().positive(),
   avgPrice: Coins,
+  /** What selling every share would pay now, along the curve. */
   value: Coins,
   profit: Coins,
   profitPct: z.number(),

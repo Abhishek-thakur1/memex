@@ -8,7 +8,7 @@ import {
 } from '@memex/shared';
 import { currentUser } from '@/features/auth/session';
 import { ApiError } from '@/lib/apiClient';
-import { priceAt, round1, round2 } from '@/mocks/curve';
+import { round1, round2, saleOf } from '@/mocks/curve';
 import { respond } from '@/mocks/respond';
 import { memeCard, visibleMemes, world } from '@/mocks/world';
 
@@ -38,7 +38,7 @@ export const fetchMeme = (id: string) =>
   respond(MemeDetail, () => {
     const m = findMeme(id);
     const held = world.positions.get(id);
-    const value = held ? round2(held.shares * priceAt(m.supply)) : 0;
+    const value = held ? saleOf(m.supply, held.shares) : 0;
     return {
       ...memeCard(m, me()),
       holders: m.holders,

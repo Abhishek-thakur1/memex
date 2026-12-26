@@ -12,6 +12,21 @@ export function coins(v: number): string {
   return `${negative ? '−' : ''}${head ? `${head},` : ''}${tail}.${cents}`;
 }
 
+/** Whole coins, for counting up: 10,000. */
+export function wholeCoins(v: number): string {
+  'worklet';
+  return coins(Math.round(v)).slice(0, -3);
+}
+
+/** "+612.40" or "−81.00" */
+export const signed = (v: number) => `${v < 0 ? '−' : '+'}${coins(Math.abs(v))}`;
+
+/** "+4.1%", for ranks, where no price is moving. */
+export const plainPct = (v: number) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(1)}%`;
+
+/** "1 share", "50 shares" */
+export const shareCount = (n: number) => `${n} ${n === 1 ? 'share' : 'shares'}`;
+
 /** "▲ +12.4%" or "▼ −6.3%": the arrow carries the meaning for colour-blind users. */
 export function pct(v: number): string {
   'worklet';

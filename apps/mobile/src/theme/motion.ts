@@ -7,6 +7,8 @@ export const durations = {
   reduced: 150, // the fade that replaces morphs and staggers under reduce motion
   stagger: 50, // gap between items in a staggered entrance
   shimmer: 1200, // one skeleton sweep
+  celebrate: 700, // the check, ring and burst after a trade
+  count: 900, // the starting balance counting up
   // Onboarding
   scene: 700, // from one scene to the next
   ring: 1300, // the coin goes round while the counter runs

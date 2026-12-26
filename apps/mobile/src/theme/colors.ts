@@ -14,7 +14,25 @@ export const colors = {
   loss: '#F87171',
   warn: '#FFB547', // degraded status on the dev screen
   accentTint: 'rgba(155,135,255,0.14)',
+  accentLine: 'rgba(155,135,255,0.35)', // border of tinted cards
+  gainTint: 'rgba(52,211,153,0.16)',
+  lossTint: 'rgba(248,113,113,0.16)',
+  track: '#3A3A44', // a toggle that is off, the unfilled part of a bar
+  scrim: 'rgba(5,5,8,0.72)', // behind a sheet
+  gold: '#F7C552', // podium
+  silver: '#C0C1C7',
+  bronze: '#CD8B5A',
   transparent: 'transparent',
+} as const;
+
+/** The colours a trader can pick for their avatar. Ink text sits on all of them. */
+export const avatarColors = {
+  violet: '#9B87FF',
+  green: '#34D399',
+  blue: '#5CC7FE',
+  orange: '#FFB48D',
+  pink: '#FF91B2',
+  yellow: '#F7C552',
 } as const;
 
 /** Stand-in tiles for memes that have no image yet. */

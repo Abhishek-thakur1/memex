@@ -4,7 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { onSignedOut } from '@/features/auth/session';
+import { onSignedOut, restoreSession } from '@/features/auth/session';
 import { ApiError } from '@/lib/apiClient';
 import { colors } from '@/theme';
 import { useAppFonts } from '@/theme/fonts';
@@ -23,6 +23,7 @@ export default function RootLayout() {
   );
 
   useEffect(() => {
+    void restoreSession();
     // The next person to sign in must not see the last one's data.
     return onSignedOut(() => client.clear());
   }, [client]);

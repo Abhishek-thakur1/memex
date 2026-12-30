@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { User, type Session } from '@memex/shared';
-import { tokens } from '@/lib/apiClient';
+import { api, tokens } from '@/lib/apiClient';
 
 const USER_KEY = 'memex.user';
 
@@ -52,6 +52,20 @@ export async function saveUser(next: User) {
 export async function endSession() {
   await Promise.all([tokens.clear(), SecureStore.deleteItemAsync(USER_KEY)]);
   change(null);
+}
+
+/**
+ * On app start: the saved user opens the app at once, while this gets an access token and the
+ * latest profile. If the server refuses the refresh token, you land on sign-in. If there is no
+ * connection, you stay signed in.
+ */
+export async function restoreSession() {
+  const before = user;
+  if (!before) return;
+  const latest = await api<unknown>('/me')
+    .then((me) => User.parse(me))
+    .catch(() => null);
+  if (latest && user === before) await saveUser(latest);
 }
 
 tokens.onLost(() => void endSession());

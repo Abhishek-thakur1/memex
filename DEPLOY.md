@@ -51,10 +51,16 @@ git remote set-url origin git@github.com:Abhishek-thakur1/memex.git
 ```bash
 cp .env.example .env
 nano .env        # POSTGRES_PASSWORD=$(openssl rand -base64 24) value, DOMAIN=api.yourdomain.com
+                 # plus JWT_SECRET, OTP_PEPPER and the SES settings, see below
 docker compose --profile prod up -d --build
 docker compose ps                 # all five services "running" / "healthy"
 docker compose logs -f caddy      # watch it fetch the HTTPS certificate (about 30 s)
 ```
+
+Sign-in codes go out through **Amazon SES** (region ap-south-1). Verify your domain there, ask AWS to
+take the account out of the sandbox (until then it only sends to addresses you verified), and create
+SMTP credentials for `SMTP_USER` and `SMTP_PASS`. The API won't start while a setting is missing:
+`docker compose logs api` says which one. It also runs new database migrations each time it starts.
 
 Caddy gets and renews the Let's Encrypt certificate by itself. Postgres and Redis are bound to the
 server's localhost only, so they are not reachable from the internet.

@@ -19,12 +19,12 @@ Needs Node 24 and Docker Desktop.
 
 ```bash
 # 1. Databases
-docker compose up -d                  # Postgres + Redis, bound to localhost only
+docker compose --profile dev up -d    # Postgres, Redis, Mailpit, bound to localhost only
 
 # 2. API (npm workspaces: install once from the repo root)
 npm install
 cd apps/api
-cp .env.example .env
+cp .env.example .env                  # then fill in JWT_SECRET and OTP_PEPPER
 npm run dev                           # http://localhost:3000/v1/health
 
 # 3. Worker (second terminal)
@@ -41,6 +41,9 @@ If it says `"degraded"`, a database isn't up: run `docker compose ps`.
 `POSTGRES_PORT=5433` and use `localhost:5433` in `apps/api/.env`'s `DATABASE_URL`.
 Old Docker Compose versions (before about v2.20) also need `POSTGRES_PASSWORD=memex_local` and
 `DOMAIN=localhost` in that root `.env`, even without `--profile prod`.
+
+Sign-in codes land in Mailpit at http://localhost:8025. `npm test` in `apps/api` needs Postgres and
+Redis running; it uses its own database (`memex_test`), never your local data.
 
 Before committing: `npm run typecheck`, `npm run lint` and `npm run format:check` from the root.
 

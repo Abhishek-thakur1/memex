@@ -33,9 +33,10 @@ about 2 hours on weekday evenings, so prefer finished over fancy.
 ## Commands
 
 ```bash
-docker compose up -d                  # Postgres + Redis locally
+docker compose --profile dev up -d    # Postgres, Redis, Mailpit (emails: http://localhost:8025)
 cd apps/api && npm run dev            # API on :3000, health at /v1/health
 cd apps/api && npm run dev:worker     # background worker
+cd apps/api && npm test               # needs Postgres + Redis; uses its own test database
 cd apps/api && npm run typecheck      # must pass before every commit
 docker compose --profile prod up -d --build   # production (on the server)
 ```

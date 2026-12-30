@@ -15,6 +15,21 @@ on:
 jobs:
   api:
     runs-on: ubuntu-latest
+    # For the tests. Same versions and login as docker-compose.yml.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: memex
+          POSTGRES_PASSWORD: memex_local
+          POSTGRES_DB: memex
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U memex -d memex" --health-interval 2s --health-retries 15
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-retries 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -25,4 +40,5 @@ jobs:
       - run: npm ci -w @memex/api -w @memex/shared --include-workspace-root
       - run: npm run typecheck -w @memex/api # builds and typechecks packages/shared first
       - run: npm run lint -w @memex/api -w @memex/shared
+      - run: npm test -w @memex/api
       - run: npm run build -w @memex/api

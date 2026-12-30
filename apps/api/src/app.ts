@@ -1,6 +1,8 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import { ErrorResponse } from '@memex/shared';
 import { env, isProd } from './env.js';
+import { AppError } from './errors.js';
+import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
@@ -14,14 +16,21 @@ export async function buildApp(): Promise<FastifyInstance> {
     trustProxy: true, // behind Caddy
   });
 
+  app.decorateRequest('userId', '');
+
   // One error shape for the whole API: { error: { code, message } }
   app.setErrorHandler((err: Error & { statusCode?: number; code?: string }, req, reply) => {
     const status = err.statusCode ?? 500;
-    if (status >= 500) req.log.error(err);
+    // Only errors written for the client may explain a 5xx. The rest stay in the log.
+    const shown = err instanceof AppError || status < 500;
+    if (!shown) {
+      // Not the whole error: Postgres puts the row's values, such as an email, in `detail`.
+      req.log.error({ name: err.name, code: err.code, stack: err.stack }, 'request failed');
+    }
     const body: ErrorResponse = {
       error: {
-        code: err.code ?? (status >= 500 ? 'INTERNAL' : 'BAD_REQUEST'),
-        message: status >= 500 ? 'Something went wrong' : err.message,
+        code: shown ? (err.code ?? 'BAD_REQUEST') : 'INTERNAL',
+        message: shown ? err.message : 'Something went wrong',
       },
     };
     return reply.code(status).send(ErrorResponse.parse(body));
@@ -34,5 +43,6 @@ export async function buildApp(): Promise<FastifyInstance> {
   );
 
   await app.register(healthRoutes, { prefix: '/v1' });
+  await app.register(authRoutes, { prefix: '/v1' });
   return app;
 }

@@ -17,3 +17,21 @@ export async function pingDb(): Promise<boolean> {
     return false;
   }
 }
+
+/** Runs `work` in one transaction: all of it is saved, or, if it throws, none of it. */
+export async function transaction<T>(work: (db: pg.PoolClient) => Promise<T>): Promise<T> {
+  const db = await pool.connect();
+  let broken = false;
+  try {
+    await db.query('begin');
+    const result = await work(db);
+    await db.query('commit');
+    return result;
+  } catch (error) {
+    // If even the rollback fails, throw the connection away instead of reusing it.
+    await db.query('rollback').catch(() => (broken = true));
+    throw error;
+  } finally {
+    db.release(broken);
+  }
+}

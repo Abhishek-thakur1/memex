@@ -78,11 +78,7 @@ export default function SignInScreen() {
         returnKeyType="send"
         tone={request.isError ? 'bad' : address.success ? 'good' : 'plain'}
         hint={
-          request.isError
-            ? `${request.error.message} Try again.`
-            : address.success
-              ? '✓ Looks good'
-              : undefined
+          request.isError ? request.error.message : address.success ? '✓ Looks good' : undefined
         }
       />
     </FormScreen>

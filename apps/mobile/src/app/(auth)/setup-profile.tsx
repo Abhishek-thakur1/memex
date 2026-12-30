@@ -24,7 +24,7 @@ export default function SetupProfileScreen() {
         <>
           {setup.isError && (
             <Caption color="loss" style={styles.center}>
-              {setup.error.message} Try again.
+              {setup.error.message}
             </Caption>
           )}
           <Button

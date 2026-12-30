@@ -4,17 +4,28 @@ import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onSignedOut } from '@/features/auth/session';
+import { ApiError } from '@/lib/apiClient';
 import { colors } from '@/theme';
 import { useAppFonts } from '@/theme/fonts';
 
 // Stay on the splash screen until the fonts are in, so text never jumps between fonts.
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
+/** Try once more after a lost connection or a server fault, not when the server said no. */
+const retry = (failures: number, error: Error) =>
+  failures < 1 && !(error instanceof ApiError && error.status >= 400 && error.status < 500);
+
 export default function RootLayout() {
   const ready = useAppFonts();
   const [client] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1 } } }),
+    () => new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry } } }),
   );
+
+  useEffect(() => {
+    // The next person to sign in must not see the last one's data.
+    return onSignedOut(() => client.clear());
+  }, [client]);
 
   useEffect(() => {
     if (ready) SplashScreen.hide();

@@ -28,7 +28,7 @@ function Edit({ user }: { user: User }) {
         <>
           {update.isError && (
             <Caption color="loss" style={styles.center}>
-              {update.error.message} Try again.
+              {update.error.message}
             </Caption>
           )}
           <Button

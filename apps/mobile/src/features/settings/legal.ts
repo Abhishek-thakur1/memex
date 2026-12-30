@@ -3,6 +3,7 @@
 export const SUPPORT_EMAIL = 'support@memexchange.in';
 
 export const LEGAL = {
+  // Changed the wording? Change TERMS_VERSION in packages/shared/src/auth.ts too.
   terms: {
     title: 'Terms',
     sections: [

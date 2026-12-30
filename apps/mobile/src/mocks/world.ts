@@ -1,4 +1,5 @@
 import { Image } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 import type {
   ActivityItem,
   AvatarColor,
@@ -7,7 +8,6 @@ import type {
   NotificationPrefs,
   TradeResult,
 } from '@memex/shared';
-import { currentUser } from '@/features/auth/session';
 import { costOf, priceAt, round1, round2, saleOf, supplyAt } from './curve';
 
 /**
@@ -97,8 +97,9 @@ const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOSt
 const HOUR = 60;
 const DAY = 24 * HOUR;
 
-export const DEMO_ID = 'demo';
-export const DEMO_NAME = 'abhi_trades';
+/** "yes" while the signed-in account has the demo portfolio. */
+const DEMO_KEY = 'memex.mock-demo';
+const DEMO_NAME = 'abhi_trades';
 const START = 10_000;
 
 const market = (demo: boolean): WorldMeme[] => [
@@ -269,10 +270,13 @@ function open(demo: boolean) {
   };
 }
 
-export const world = open(currentUser()?.id === DEMO_ID);
+export const world = open(SecureStore.getItem(DEMO_KEY) === 'yes');
 
 /** Signing in starts the mock server over for that account. */
-export const openAccount = (demo: boolean) => void Object.assign(world, open(demo));
+export function openAccount(demo: boolean) {
+  SecureStore.setItem(DEMO_KEY, demo ? 'yes' : 'no');
+  Object.assign(world, open(demo));
+}
 
 /** Coins plus what every holding would pay if it were sold now, along the curve. */
 export function netWorth(): number {

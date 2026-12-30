@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { NotificationPrefs } from '@memex/shared';
+import { signOut } from '@/features/auth/api';
 import { endSession } from '@/features/auth/session';
-import { deleteAccount, fetchBlocked, fetchPrefs, savePrefs, setBlocked, signOut } from './api';
+import { deleteAccount, fetchBlocked, fetchPrefs, savePrefs, setBlocked } from './api';
 
 export const settingsKeys = { prefs: ['notifications'] as const, blocked: ['blocks'] as const };
 
@@ -34,15 +35,8 @@ export function useSetBlocked() {
   });
 }
 
-function useLeave(request: () => Promise<unknown>) {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: request,
-    onSuccess: async () => {
-      await endSession();
-      client.clear();
-    },
-  });
-}
+const useLeave = (request: () => Promise<unknown>) =>
+  useMutation({ mutationFn: request, onSuccess: endSession });
+
 export const useSignOut = () => useLeave(signOut);
 export const useDeleteAccount = () => useLeave(deleteAccount);

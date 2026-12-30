@@ -1,60 +1,48 @@
 import {
   NameCheck,
   OtpRequestResponse,
-  Session,
+  OtpVerifyResponse,
   User,
+  type MeUpdateRequest,
   type OtpRequest,
   type OtpVerifyRequest,
-  type ProfileSetupRequest,
 } from '@memex/shared';
-import { ApiError } from '@/lib/apiClient';
-import { respond } from '@/mocks/respond';
-import { DEMO_ID, DEMO_NAME, openAccount } from '@/mocks/world';
-import { currentUser } from './session';
+import { api, tokens } from '@/lib/apiClient';
+import { openAccount } from '@/mocks/world';
 
-const TAKEN = [
-  'dalal_doge',
-  'stonks_guru',
-  'meme_mehta',
-  'chai_trader',
-  'admin',
-  'memex',
-  DEMO_NAME,
-];
+export const requestCode = async (body: OtpRequest) =>
+  OtpRequestResponse.parse(
+    await api<unknown>('/auth/otp/request', { method: 'POST', body, auth: false }),
+  );
 
-// MOCK(brick-1) POST /auth/otp/request. Sends nothing.
-export const requestCode = (_body: OtpRequest) =>
-  respond(OtpRequestResponse, () => ({ resendInSeconds: 30 }));
+export async function verifyCode(body: OtpVerifyRequest) {
+  const session = OtpVerifyResponse.parse(
+    await api<unknown>('/auth/otp/verify', { method: 'POST', body, auth: false }),
+  );
+  // MOCK(brick-3) The account is real, its coins and trades are not yet. An address that starts
+  // with "demo" gets the full demo portfolio, any other a new trader's.
+  openAccount(body.email.toLowerCase().startsWith('demo'));
+  return session;
+}
 
-// MOCK(brick-1) POST /auth/otp/verify. Any six digits pass, except 000000.
-// An address that starts with "demo" is a returning trader with the full demo portfolio. Any other
-// address is a new sign-up.
-export const verifyCode = ({ email, code }: OtpVerifyRequest) =>
-  respond(Session, () => {
-    if (code === '000000') {
-      throw new ApiError(400, 'WRONG_CODE', 'That code isn’t right. Check it and try again.');
-    }
-    const demo = email.toLowerCase().startsWith('demo');
-    openAccount(demo);
-    return {
-      accessToken: 'mock-access',
-      refreshToken: 'mock-refresh',
-      user: {
-        id: demo ? DEMO_ID : 'me',
-        username: demo ? DEMO_NAME : null,
-        avatarColor: 'violet' as const,
-      },
-    };
-  });
+export const checkName = async (username: string) =>
+  NameCheck.parse(await api<unknown>(`/users/name-check?username=${encodeURIComponent(username)}`));
 
-// MOCK(brick-1) GET /users/name-check
-export const checkName = (username: string) =>
-  respond(NameCheck, () => {
-    const lower = username.toLowerCase();
-    const available = !TAKEN.includes(lower) || lower === currentUser()?.username?.toLowerCase();
-    return { available, suggestion: available ? null : `${username.slice(0, 17)}_07` };
-  });
+/** The setup screen and Edit profile. */
+export const updateMe = async (body: MeUpdateRequest) =>
+  User.parse(await api<unknown>('/me', { method: 'PATCH', body }));
 
-// MOCK(brick-1) POST /me/profile
-export const setupProfile = ({ username, avatarColor }: ProfileSetupRequest) =>
-  respond(User, () => ({ id: 'me', username, avatarColor }));
+/**
+ * Tells the server to end this sign-in. Signing out always works, even offline: the phone forgets
+ * its tokens either way.
+ */
+export async function signOut() {
+  const refreshToken = await tokens.refresh();
+  if (!refreshToken) return;
+  await api('/auth/logout', {
+    method: 'POST',
+    body: { refreshToken },
+    auth: false,
+    timeout: 4_000,
+  }).catch(() => {});
+}

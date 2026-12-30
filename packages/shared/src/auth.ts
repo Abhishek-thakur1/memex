@@ -78,16 +78,3 @@ export const NameCheck = z.object({
   suggestion: Username.nullable(),
 });
 export type NameCheck = z.infer<typeof NameCheck>;
-
-/** POST /v1/me/profile, once, after the first sign-in */
-export const ProfileSetupRequest = z.object({
-  username: Username,
-  avatarColor: AvatarColor,
-  isAdult: z.literal(true),
-  acceptedTerms: z.literal(true),
-});
-export type ProfileSetupRequest = z.infer<typeof ProfileSetupRequest>;
-
-/** PATCH /v1/me/profile */
-export const ProfileUpdateRequest = ProfileSetupRequest.pick({ username: true, avatarColor: true });
-export type ProfileUpdateRequest = z.infer<typeof ProfileUpdateRequest>;

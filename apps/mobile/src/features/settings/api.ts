@@ -1,4 +1,5 @@
 import { BlockedUsers, NotificationPrefs, Ok } from '@memex/shared';
+import { signOut } from '@/features/auth/api';
 import { respond } from '@/mocks/respond';
 import { world } from '@/mocks/world';
 
@@ -26,8 +27,8 @@ export const setBlocked = (username: string, blocked: boolean) =>
     return { ok: true as const };
   });
 
-// MOCK(brick-1) POST /auth/logout
-export const signOut = () => respond(Ok, () => ({ ok: true as const }));
-
-// MOCK(brick-5) DELETE /me
-export const deleteAccount = () => respond(Ok, () => ({ ok: true as const }));
+// MOCK(brick-5) DELETE /me. For now it only signs you out: the account stays on the server.
+export const deleteAccount = async () => {
+  await respond(Ok, () => ({ ok: true as const }));
+  await signOut();
+};

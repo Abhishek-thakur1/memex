@@ -1,4 +1,4 @@
-import { Profile, User, type ProfileUpdateRequest } from '@memex/shared';
+import { Profile } from '@memex/shared';
 import { currentUser } from '@/features/auth/session';
 import { respond } from '@/mocks/respond';
 import { world } from '@/mocks/world';
@@ -34,7 +34,3 @@ export const fetchProfile = () =>
       { id: 'top_10', label: 'Top 10 day', earned: false, progress: null },
     ],
   }));
-
-// MOCK(brick-1) PATCH /me/profile
-export const updateProfile = ({ username, avatarColor }: ProfileUpdateRequest) =>
-  respond(User, () => ({ id: currentUser()?.id ?? 'me', username, avatarColor }));

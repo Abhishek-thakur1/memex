@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Username } from '@memex/shared';
-import { checkName, requestCode, setupProfile, verifyCode } from './api';
+import { checkName, requestCode, updateMe, verifyCode } from './api';
 import { saveUser, startSession } from './session';
 
 export const useRequestCode = () => useMutation({ mutationFn: requestCode });
@@ -14,7 +14,7 @@ export const useVerifyCode = () =>
 
 export const useSetupProfile = () =>
   useMutation({
-    mutationFn: setupProfile,
+    mutationFn: updateMe,
     onSuccess: saveUser,
   });
 

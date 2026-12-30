@@ -97,7 +97,7 @@ function SignOut() {
     <>
       <Title accessibilityRole="header">Sign out?</Title>
       <Body color="text2">Your coins and memes will be here when you come back.</Body>
-      {signOut.isError && <Body color="loss">{signOut.error.message} Try again.</Body>}
+      {signOut.isError && <Body color="loss">{signOut.error.message}</Body>}
       <Button
         label={signOut.isPending ? 'Signing out…' : 'Sign out'}
         variant="light"

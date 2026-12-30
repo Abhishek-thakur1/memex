@@ -81,7 +81,8 @@ function EnterCode({ email, resendIn }: { email: string; resendIn: number }) {
                 { email },
                 {
                   onSuccess: ({ resendInSeconds }) => {
-                    change('');
+                    setCode('');
+                    verify.reset();
                     restart(resendInSeconds);
                   },
                 },
@@ -89,7 +90,7 @@ function EnterCode({ email, resendIn }: { email: string; resendIn: number }) {
             }
           />
         )}
-        {resend.isError && <Body color="loss">Couldn’t send it. Try again.</Body>}
+        {resend.isError && <Body color="loss">{resend.error.message}</Body>}
       </View>
     </FormScreen>
   );

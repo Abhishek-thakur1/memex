@@ -29,7 +29,8 @@ export async function requestCode(
 ): Promise<void> {
   // Redis keys show up in monitoring, so they hold a hash instead of the address.
   const who = hmac(email).toString('base64url');
-  await limit(`otp:ip:${ip}`, 20, HOUR);
+  // Generous, because Indian mobile networks put many people behind one address.
+  await limit(`otp:ip:${ip}`, 100, HOUR);
   await limit(`otp:soon:${who}`, 1, RESEND_SECONDS);
   await limit(`otp:hour:${who}`, 5, HOUR);
   if (isReviewer(email)) return;

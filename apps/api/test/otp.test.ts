@@ -70,12 +70,12 @@ describe('rate limits', () => {
     expect((await request(EMAIL, '10.0.1.9')).statusCode).toBe(429);
   });
 
-  it('allows twenty codes per IP address every hour', async () => {
-    for (let i = 0; i < 20; i++) {
+  it('allows 100 codes per IP address every hour', async () => {
+    for (let i = 0; i < 100; i++) {
       expect((await request(`t${i}@example.com`)).statusCode).toBe(200);
     }
-    expect((await request('t20@example.com')).statusCode).toBe(429);
-    expect((await request('t20@example.com', '10.0.0.2')).statusCode).toBe(200);
+    expect((await request('t100@example.com')).statusCode).toBe(429);
+    expect((await request('t100@example.com', '10.0.0.2')).statusCode).toBe(200);
   });
 });
 

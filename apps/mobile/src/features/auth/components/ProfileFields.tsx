@@ -18,7 +18,7 @@ function describe(name: string, check: Props['check']) {
   if (check.failed) return { hint: 'Couldn’t check that name.', tone: 'bad' as const };
   if (check.waiting) return { hint: 'Checking…', tone: 'plain' as const };
   return {
-    hint: '3 to 20 characters: letters, numbers, underscores',
+    hint: '3 to 20 characters: small letters, numbers, underscores',
     tone: name.length >= 3 ? ('bad' as const) : ('plain' as const),
   };
 }
@@ -60,7 +60,7 @@ export function ProfileFields({ name, onName, color, onColor, check }: Props) {
           prefix="@"
           placeholder="dalal_trader"
           value={name}
-          onChangeText={(text) => onName(text.replace(/\s/g, ''))}
+          onChangeText={(text) => onName(text.replace(/\s/g, '').toLowerCase())}
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="off"

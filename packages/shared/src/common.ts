@@ -9,9 +9,10 @@ export const Coins = z.number();
 export const Id = z.string().min(1);
 export const Timestamp = z.iso.datetime();
 
+/** Lowercase only, so two traders can never differ just by a capital letter. */
 export const Username = z
   .string()
-  .regex(/^[A-Za-z0-9_]{3,20}$/, '3 to 20 characters: letters, numbers, underscores');
+  .regex(/^[a-z0-9_]{3,20}$/, '3 to 20 characters: small letters, numbers, underscores');
 
 /** Names, not hex values, so the app's theme owns the actual colours. */
 export const AvatarColor = z.enum(['violet', 'green', 'blue', 'orange', 'pink', 'yellow']);

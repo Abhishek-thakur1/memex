@@ -1,7 +1,15 @@
 import type { FastifyInstance } from 'fastify';
-import { OtpRequest, OtpRequestResponse, OtpVerifyRequest, OtpVerifyResponse } from '@memex/shared';
+import {
+  Ok,
+  OtpRequest,
+  OtpRequestResponse,
+  OtpVerifyRequest,
+  OtpVerifyResponse,
+  RefreshRequest,
+  Tokens,
+} from '@memex/shared';
 import { checkCode, requestCode, RESEND_SECONDS } from '../auth/codes.js';
-import { startFamily } from '../auth/tokens.js';
+import { logout, refresh, startFamily } from '../auth/tokens.js';
 import { transaction } from '../db.js';
 import { AppError, parse } from '../errors.js';
 import { toUser, USER_COLUMNS, type UserRow } from '../users.js';
@@ -36,5 +44,16 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       return { ...tokens, user: toUser(user), isNew: added.rowCount === 1 };
     });
     return OtpVerifyResponse.parse(session);
+  });
+
+  app.post('/auth/refresh', async (req) => {
+    const { refreshToken } = parse(RefreshRequest, req.body);
+    return Tokens.parse(await refresh(refreshToken));
+  });
+
+  app.post('/auth/logout', async (req) => {
+    const { refreshToken } = parse(RefreshRequest, req.body);
+    await logout(refreshToken);
+    return Ok.parse({ ok: true });
   });
 }

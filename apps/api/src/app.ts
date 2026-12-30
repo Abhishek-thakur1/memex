@@ -4,6 +4,7 @@ import { env, isProd } from './env.js';
 import { AppError } from './errors.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
+import { meRoutes } from './routes/me.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -44,5 +45,6 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   await app.register(healthRoutes, { prefix: '/v1' });
   await app.register(authRoutes, { prefix: '/v1' });
+  await app.register(meRoutes, { prefix: '/v1' });
   return app;
 }

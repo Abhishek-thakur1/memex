@@ -37,21 +37,14 @@ The repo is public, so the server can clone over HTTPS with no key:
 git clone https://github.com/Abhishek-thakur1/memex.git && cd memex
 ```
 
-If you make the repo private later, add a read-only **deploy key** instead:
-
-```bash
-ssh-keygen -t ed25519 -f ~/.ssh/memex_deploy -N ""
-cat ~/.ssh/memex_deploy.pub     # GitHub repo → Settings → Deploy keys → Add (read-only)
-printf "Host github.com\n  IdentityFile ~/.ssh/memex_deploy\n" >> ~/.ssh/config
-git remote set-url origin git@github.com:Abhishek-thakur1/memex.git
-```
-
 ## 4. Configure and start
 
 ```bash
 cp .env.example .env
-nano .env        # POSTGRES_PASSWORD=$(openssl rand -base64 24) value, DOMAIN=api.yourdomain.com
-                 # plus JWT_SECRET, OTP_PEPPER and the SES settings, see below
+openssl rand -hex 24       # paste as POSTGRES_PASSWORD (hex only: it goes inside a URL)
+openssl rand -base64 48    # paste as JWT_SECRET
+openssl rand -base64 48    # paste as OTP_PEPPER
+nano .env                  # those three, DOMAIN=api.yourdomain.com and the SES settings, see below
 docker compose --profile prod up -d --build
 docker compose ps                 # all five services "running" / "healthy"
 docker compose logs -f caddy      # watch it fetch the HTTPS certificate (about 30 s)
@@ -61,6 +54,8 @@ Sign-in codes go out through **Amazon SES** (region ap-south-1). Verify your dom
 take the account out of the sandbox (until then it only sends to addresses you verified), and create
 SMTP credentials for `SMTP_USER` and `SMTP_PASS`. The API won't start while a setting is missing:
 `docker compose logs api` says which one. It also runs new database migrations each time it starts.
+
+Postgres only reads `POSTGRES_PASSWORD` the first time it starts, so pick it before that.
 
 Caddy gets and renews the Let's Encrypt certificate by itself. Postgres and Redis are bound to the
 server's localhost only, so they are not reachable from the internet.
@@ -77,11 +72,17 @@ Then open the same URL on your phone with Wi-Fi off. **Brick 0 is done.**
 
 ```bash
 cd memex && git pull && docker compose --profile prod up -d --build
+docker compose --profile prod up -d --force-recreate caddy    # only if the Caddyfile changed
 ```
 
 ## Backups (set up before the closed test)
 
-Daily `pg_dump` to S3 with 14-day retention arrives in brick 5. Until then there is no user data to lose.
+Daily `pg_dump` to S3 with 14-day retention arrives in brick 5. The database already holds
+real accounts, so until then take a copy by hand before each update:
+
+```bash
+docker compose exec -T postgres pg_dump -U memex memex | gzip > ~/memex-$(date +%F).sql.gz
+```
 
 ## Cost
 

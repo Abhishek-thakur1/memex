@@ -1,7 +1,7 @@
 # Build context is the repo root (see docker-compose.yml): the lockfile lives there.
 FROM node:24-alpine AS build
 WORKDIR /app
-# npm ci checks the root lockfile against every workspace's package.json.
+# Only the workspaces the API needs: .dockerignore leaves apps/mobile out.
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
 COPY packages/shared/package.json packages/shared/

@@ -7,6 +7,7 @@ import { healthRoutes } from './routes/health.js';
 import { meRoutes } from './routes/me.js';
 import { memeRoutes } from './routes/memes.js';
 import { staticRoutes } from './routes/static.js';
+import { tradeRoutes } from './routes/trades.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -49,6 +50,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(authRoutes, { prefix: '/v1' });
   await app.register(meRoutes, { prefix: '/v1' });
   await app.register(memeRoutes, { prefix: '/v1' });
+  await app.register(tradeRoutes, { prefix: '/v1' });
   await app.register(staticRoutes, { prefix: '/v1' });
   return app;
 }

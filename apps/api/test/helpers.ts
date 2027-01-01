@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { vi } from 'vitest';
 import { OtpVerifyResponse } from '@memex/shared';
@@ -55,4 +56,22 @@ export const as = (
     url: `/v1${path}`,
     headers: who ? { authorization: `Bearer ${who.token}` } : {},
     ...(payload ? { payload } : {}),
+  });
+
+/** POST /v1/trades with no limit on the price, unless `more` sets one. */
+export const trade = (
+  app: FastifyInstance,
+  who: Trader,
+  side: 'buy' | 'sell',
+  memeId: string,
+  shares: number,
+  more: object = {},
+) =>
+  as(app, who, 'POST', '/trades', {
+    memeId,
+    side,
+    shares,
+    ...(side === 'buy' ? { maxAmount: 1e12 } : { minAmount: 0 }),
+    idempotencyKey: randomUUID(),
+    ...more,
   });

@@ -1,48 +1,19 @@
 import { useEffect } from 'react';
 import { Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
-import type { TradeResult } from '@memex/shared';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import type { TradeReceipt } from '@memex/shared';
 import { MemeTile } from '@/features/market/components/MemeTile';
 import { Celebration } from '@/features/trade/components/Celebration';
-import { useAlert, useTrade } from '@/features/trade/hooks';
+import { useReceipt } from '@/features/trade/hooks';
 import { coins, pct, shareCount } from '@/lib/format';
-import { colors, fonts, radii, sizes, space } from '@/theme';
-import {
-  Body,
-  Button,
-  Caption,
-  Card,
-  Change,
-  Display,
-  Entrance,
-  ErrorState,
-  haptics,
-  Header,
-  Icon,
-  Num,
-  Screen,
-  Skeleton,
-  ToggleRow,
-} from '@/ui';
+import { colors, fonts, sizes, space } from '@/theme';
+import { Body, Button, Caption, Card, Change, Display, Entrance, haptics, Num, Screen } from '@/ui';
 
 export default function TradeCompleteScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, isError, isFetching, refetch } = useTrade(id);
-
-  if (data) return <Complete result={data} />;
-  return (
-    <Screen edges={['top', 'bottom']}>
-      <Header close />
-      {isError ? (
-        <ErrorState what="this trade" onRetry={() => void refetch()} busy={isFetching} />
-      ) : (
-        <View style={styles.page}>
-          <Skeleton height={sizes.memeImage} radius={radii.card} />
-          <Skeleton height={sizes.tabBar} radius={radii.card} />
-        </View>
-      )}
-    </Screen>
-  );
+  const receipt = useReceipt(id);
+  // Only kept until the app restarts. History has every trade.
+  return receipt ? <Complete result={receipt} /> : <Redirect href="/history" />;
 }
 
 /** Opens WhatsApp, or the phone's share sheet when it isn't installed. */
@@ -55,11 +26,9 @@ async function shareCall(caption: string, change: number) {
   }
 }
 
-function Complete({ result }: { result: TradeResult }) {
-  const { trade, rankBefore, rankAfter } = result;
+function Complete({ result }: { result: TradeReceipt }) {
+  const { trade, holders, rankToday } = result;
   const bought = trade.side === 'buy';
-  const alert = useAlert(trade.id, trade.memeId);
-  const climbed = rankAfter < rankBefore;
 
   useEffect(() => haptics.success(), []);
 
@@ -72,71 +41,39 @@ function Complete({ result }: { result: TradeResult }) {
             {bought ? 'You’re in.' : 'Sold.'} {shareCount(trade.shares)}.
           </Display>
           <Body color="text2" style={styles.center}>
-            {trade.caption}
-            {result.holderNumber !== null && ` · holder #${result.holderNumber}`} ·{' '}
-            {coins(trade.total)} coins
+            {trade.title}
+            {bought && ` · ${holders} ${holders === 1 ? 'holder' : 'holders'}`} ·{' '}
+            {coins(trade.amount)} coins
           </Body>
         </View>
 
-        <Entrance index={2}>
-          <Card style={styles.card}>
-            <View style={styles.grow}>
-              <Caption>Today’s rank</Caption>
-              <View
-                style={styles.rank}
-                accessible
-                accessibilityLabel={
-                  climbed ? `Up from ${rankBefore} to ${rankAfter}` : `Number ${rankAfter}`
-                }
-              >
-                {climbed && (
-                  <>
-                    <Num variant="title">#{rankBefore}</Num>
-                    <Icon name="arrow" color="text3" />
-                  </>
-                )}
-                <Num variant="title" color={climbed ? 'gain' : 'text'}>
-                  #{rankAfter}
-                </Num>
-              </View>
-            </View>
-            <View style={styles.right}>
-              <Caption>Quests</Caption>
-              <Num variant="body" color="accent" style={styles.strong}>
-                {result.questsDone}/{result.questsTotal}
-                {result.questsDone === result.questsTotal && ` · +${result.questReward}`}
-              </Num>
-            </View>
-          </Card>
-        </Entrance>
-        {bought && (
-          <Entrance index={4}>
-            <Card style={styles.toggle}>
-              <ToggleRow
-                label="Alert me at ±10%"
-                note="One push, at most every 6 hours"
-                value={result.alertOn}
-                onChange={(on) => alert.mutate(on)}
-              />
+        {/* Quests and price alerts join this in brick 6. */}
+        {rankToday !== null && (
+          <Entrance index={2}>
+            <Card style={styles.card}>
+              <Body color="text2" style={styles.grow}>
+                Today’s rank
+              </Body>
+              <Num variant="title">#{rankToday}</Num>
             </Card>
           </Entrance>
         )}
         {bought && (
-          <Entrance index={6}>
+          <Entrance index={4}>
             <Card style={styles.share}>
               <View style={styles.call}>
                 <MemeTile id={trade.memeId} imageUrl={trade.imageUrl} size={sizes.thumbLarge} />
                 <View style={styles.grow}>
                   <Caption>My MemeX call</Caption>
                   <Body numberOfLines={1} style={styles.strong}>
-                    {trade.caption}
+                    {trade.title}
                   </Body>
                 </View>
                 <Change value={result.change24h} />
               </View>
               <Button
                 label="Share to WhatsApp"
-                onPress={() => void shareCall(trade.caption, result.change24h)}
+                onPress={() => void shareCall(trade.title, result.change24h)}
               />
             </Card>
           </Entrance>
@@ -165,9 +102,6 @@ const styles = StyleSheet.create({
   title: { gap: space[8], paddingBottom: space[8] },
   center: { textAlign: 'center' },
   card: { flexDirection: 'row', alignItems: 'center', padding: space[16] },
-  toggle: { paddingVertical: space[4], paddingHorizontal: space[16] },
-  rank: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
-  right: { alignItems: 'flex-end', gap: space[4] },
   strong: { fontFamily: fonts.semibold },
   grow: { flex: 1 },
   share: {

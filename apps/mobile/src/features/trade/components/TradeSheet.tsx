@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import type { Quote, TradeSide } from '@memex/shared';
+import { buyCost, MAX_SHARES, maxBuy, priceAt, sellValue, type TradeSide } from '@memex/shared';
+import { usePortfolio } from '@/features/portfolio/hooks';
 import { coins, plainPct } from '@/lib/format';
-import { colors, fonts, opacities, radii, sizes, space, tabular, type } from '@/theme';
+import { colors, fonts, radii, sizes, space, tabular, type } from '@/theme';
 import {
   Body,
   BottomSheet,
@@ -14,19 +15,19 @@ import {
   Num,
   PickChip,
   PressableScale,
-  Skeleton,
   Title,
   type IconName,
 } from '@/ui';
 import { isPriceMoved, usePlaceTrade, useQuote } from '../hooks';
 
 const PRESETS = [10, 50, 100];
-const MAX_DIGITS = 5;
+const MAX_DIGITS = String(MAX_SHARES).length;
 
 type Props = {
   memeId: string;
-  caption: string;
-  price: number;
+  title: string;
+  /** Shares out, as the meme's page last heard. The sheet's own quote may be newer. */
+  supply: number;
   side: TradeSide;
   /** Shares you own now. */
   owned: number;
@@ -76,29 +77,35 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Contents({ memeId, caption, price, side, owned }: Props) {
+function Contents({ memeId, title, supply: known, side, owned }: Props) {
   const buying = side === 'buy';
   const [shares, setShares] = useState(buying ? 50 : Math.min(50, owned));
-  const { data, isError, isFetching, isPlaceholderData, refetch } = useQuote({
-    memeId,
-    side,
-    shares,
-  });
+  const balance = usePortfolio().data?.coins;
+  const quote = useQuote(memeId, side, shares, known);
   const { trade, isPending, error } = usePlaceTrade();
 
-  // `possible` belongs to the share count it was asked for, so old figures can't be confirmed.
-  const fresh: Quote | undefined = isPlaceholderData ? undefined : data;
-  const max = data?.maxShares;
+  // The figures follow your finger because the app knows the curve too. The server's quote says
+  // which supply they should start from, and nothing can be confirmed before it has answered.
+  const supply = quote.data?.supply ?? known;
+  const max = buying ? maxBuy(supply, balance ?? 0) : Math.min(owned, MAX_SHARES);
+  const possible = buying && balance === undefined ? undefined : shares <= max;
+  const ready = quote.data !== undefined && possible !== undefined;
+
+  // More than you own can't be priced: the curve doesn't go below zero shares.
+  const priced = shares > 0 && (buying || shares <= Math.min(owned, supply));
+  const amount = !priced ? 0 : buying ? buyCost(supply, shares) : sellValue(supply, shares);
+  const after = priceAt(buying ? supply + shares : supply - shares);
+  const impact = (after / priceAt(supply) - 1) * 100;
 
   let label = buying ? 'Confirm buy' : 'Confirm sell';
   if (isPending) label = buying ? 'Buying…' : 'Selling…';
   else if (shares === 0) label = 'Enter how many shares';
-  else if (fresh && !fresh.possible) label = buying ? 'Not enough coins' : `You own ${owned}`;
+  else if (possible === false) label = buying ? 'Not enough coins' : `You own ${owned}`;
 
   const confirm = () => {
-    if (!fresh?.possible) return;
-    trade({ memeId, side, shares, quotedTotal: fresh.total }, (result) =>
-      router.push({ pathname: '/trade/[id]', params: { id: result.trade.id } }),
+    if (!ready || !possible) return;
+    trade({ memeId, side, shares, amount }, (receipt) =>
+      router.push({ pathname: '/trade/[id]', params: { id: receipt.trade.id } }),
     );
   };
 
@@ -107,7 +114,7 @@ function Contents({ memeId, caption, price, side, owned }: Props) {
       <View>
         <Title accessibilityRole="header">{buying ? 'Buy shares' : 'Sell shares'}</Title>
         <Caption numberOfLines={1}>
-          {caption} · {coins(fresh?.price ?? price)} / share
+          {title} · {coins(priceAt(supply))} / share
         </Caption>
       </View>
 
@@ -121,7 +128,9 @@ function Contents({ memeId, caption, price, side, owned }: Props) {
           <TextInput
             accessibilityLabel="Number of shares"
             value={shares === 0 ? '' : String(shares)}
-            onChangeText={(text) => setShares(Number(text.replace(/\D/g, '').slice(0, MAX_DIGITS)))}
+            onChangeText={(text) =>
+              setShares(Math.min(MAX_SHARES, Number(text.replace(/\D/g, ''))))
+            }
             keyboardType="number-pad"
             maxLength={MAX_DIGITS}
             selectTextOnFocus
@@ -135,7 +144,7 @@ function Contents({ memeId, caption, price, side, owned }: Props) {
         <StepButton
           icon="add"
           label="One share more"
-          onPress={() => setShares((n) => Math.min(99_999, n + 1))}
+          onPress={() => setShares((n) => Math.min(MAX_SHARES, n + 1))}
         />
       </View>
 
@@ -152,33 +161,40 @@ function Contents({ memeId, caption, price, side, owned }: Props) {
         ))}
         <PickChip
           label={buying ? 'Max' : 'All'}
-          selected={max !== undefined && shares === max && !PRESETS.includes(max)}
+          selected={shares === max && !PRESETS.includes(max)}
           disabled={!max}
           style={styles.grow}
-          onPress={() => max && setShares(max)}
+          onPress={() => setShares(max)}
         />
       </View>
 
       <View style={styles.quote}>
-        {data && shares > 0 ? (
-          <View style={[styles.lines, isPlaceholderData && styles.stale]}>
-            <Line label="Avg price">{coins(data.avgPrice)}</Line>
-            <Line label="Price impact">{plainPct(data.impactPct)}</Line>
-            <Line label="Balance after">{data.possible ? coins(data.balanceAfter) : '–'}</Line>
+        {quote.isError && !quote.isFetching && possible !== false ? (
+          <View style={styles.failed}>
+            <Body color="text2">Couldn’t get a quote.</Body>
+            <Button
+              label="Try again"
+              variant="secondary"
+              compact
+              onPress={() => void quote.refetch()}
+            />
+          </View>
+        ) : (
+          <View style={styles.lines}>
+            <Line label="Avg price">{priced ? coins(amount / shares) : '–'}</Line>
+            <Line label="Price impact">{priced ? plainPct(impact) : '–'}</Line>
+            <Line label="Balance after">
+              {priced && possible && balance !== undefined
+                ? coins(buying ? balance - amount : balance + amount)
+                : '–'}
+            </Line>
             <View style={styles.total}>
               <Body style={styles.strong}>{buying ? 'Total' : 'You get'}</Body>
               <Num variant="body" style={styles.strong}>
-                {coins(data.total)} coins
+                {priced ? `${coins(amount)} coins` : '–'}
               </Num>
             </View>
           </View>
-        ) : isError && !isFetching ? (
-          <View style={styles.failed}>
-            <Body color="text2">Couldn’t get a quote.</Body>
-            <Button label="Try again" variant="secondary" compact onPress={() => void refetch()} />
-          </View>
-        ) : (
-          <Skeleton height={QUOTE_HEIGHT} />
         )}
       </View>
 
@@ -191,12 +207,13 @@ function Contents({ memeId, caption, price, side, owned }: Props) {
         <Button
           label={label}
           variant={buying ? 'buy' : 'light'}
-          disabled={shares === 0 || (fresh ? !fresh.possible : !data)}
-          busy={isPending || !fresh}
+          disabled={shares === 0 || possible === false}
+          busy={isPending || (shares > 0 && !ready)}
           onPress={confirm}
         />
         <Caption style={styles.center}>
-          Virtual coins · not real money. If the price moves over 2%, you’ll get a fresh quote.
+          Virtual coins · not real money. If the price moves over 1%, you’ll review the new total
+          first.
         </Caption>
       </View>
     </>
@@ -230,7 +247,6 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   quote: { padding: space[16], borderRadius: radii.button, backgroundColor: colors.ink },
   lines: { gap: space[8], minHeight: QUOTE_HEIGHT },
-  stale: { opacity: opacities.stale },
   line: { flexDirection: 'row', justifyContent: 'space-between' },
   total: {
     flexDirection: 'row',

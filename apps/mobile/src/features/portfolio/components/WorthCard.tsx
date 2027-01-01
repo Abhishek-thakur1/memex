@@ -7,7 +7,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import type { Portfolio } from '@memex/shared';
+import type { MyPortfolio } from '@memex/shared';
 import { coins } from '@/lib/format';
 import { colors, durations, easings, fonts, radii, sizes, space } from '@/theme';
 import { AnimatedNumber, Body, Caption, Card, Change, haptics, Icon, PressableScale } from '@/ui';
@@ -47,26 +47,25 @@ function Legend({ color, label, value }: { color: string; label: string; value: 
   );
 }
 
-export function WorthCard({ data }: { data: Portfolio }) {
-  const { roastsLeft } = data;
+export function WorthCard({ data }: { data: MyPortfolio }) {
   return (
     <Card style={styles.card}>
       <View>
         <Body color="text2">Net worth · sell value</Body>
         <View style={styles.total}>
           <View>
-            <AnimatedNumber value={data.total} />
+            <AnimatedNumber value={data.netWorth} />
           </View>
           <Change value={data.dayChangePct} />
         </View>
       </View>
-      <AllocationBar memesShare={data.memesShare} />
+      <AllocationBar memesShare={data.netWorth === 0 ? 0 : data.memes / data.netWorth} />
       <View style={styles.legends}>
         <Legend color={colors.track} label="Coins" value={data.coins} />
         <Legend color={colors.accent} label="Memes" value={data.memes} />
       </View>
       <PressableScale
-        accessibilityLabel={`Roast my portfolio, ${roastsLeft} left today`}
+        accessibilityLabel="Roast my portfolio"
         style={styles.roast}
         onPress={() => {
           haptics.confirm();
@@ -77,7 +76,6 @@ export function WorthCard({ data }: { data: Portfolio }) {
         <Body color="accent" style={styles.strong}>
           Roast my portfolio
         </Body>
-        <Body color="text3">· {roastsLeft} left</Body>
       </PressableScale>
     </Card>
   );

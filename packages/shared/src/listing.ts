@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Coins, Id } from './common.ts';
+import { Amount, Id } from './common.ts';
 import { MemeTag } from './market.ts';
 
 export const CAPTION_MAX = 120;
@@ -10,7 +10,7 @@ export const IMAGE_MAX_PX = 1080;
 export const ListingAllowance = z.object({
   left: z.number().int().nonnegative(),
   perDay: z.number().int().positive(),
-  listPrice: Coins,
+  listPrice: Amount,
 });
 export type ListingAllowance = z.infer<typeof ListingAllowance>;
 

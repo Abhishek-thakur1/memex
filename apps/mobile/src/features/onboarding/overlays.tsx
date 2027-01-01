@@ -6,7 +6,8 @@ import Animated, {
   type DerivedValue,
   type SharedValue,
 } from 'react-native-reanimated';
-import { coins, pct } from '@/lib/format';
+import { STARTING_COINS } from '@memex/shared';
+import { wholeCoins, pct } from '@/lib/format';
 import { colors, durations, memeTiles, radii, sizes, space } from '@/theme';
 import { AnimatedText, Caption, Icon, Label, Num, type IconName } from '@/ui';
 import { HOPS_MS, landingTime, takeoffTime, type coinAt } from './coin';
@@ -16,7 +17,6 @@ import { pointAt, type Frame } from './geometry';
 // Positions are in the 390 × 844 design frame, like the lines in geometry.ts. The text is part of
 // the picture, so it ignores the system font size; the scene's text below doesn't.
 
-const START_COINS = 10_000;
 const COUNTER_Y = 248;
 
 /** Scene 1: the counter in the middle of the ring. */
@@ -29,8 +29,7 @@ export function RingCounter({
   ring: SharedValue<number>;
   frame: Frame;
 }) {
-  // Whole coins: drop the ".00".
-  const text = useDerivedValue(() => coins(START_COINS * ring.get()).slice(0, -3));
+  const text = useDerivedValue(() => wholeCoins(STARTING_COINS * ring.get()));
   const visible = useFade(progress, 0);
   const style = useAnimatedStyle(() => ({ opacity: visible.get() }));
   // On short phones the ring shrinks, so its counter does too.

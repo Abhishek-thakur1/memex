@@ -1,13 +1,13 @@
 import { memo } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import type { FeedItem } from '@memex/shared';
+import type { MemeSummary } from '@memex/shared';
 import { LikeButton } from '@/features/market/components/LikeButton';
 import { MemeImage } from '@/features/market/components/MemeImage';
-import { useBuyTen } from '@/features/trade/hooks';
+import { useLike } from '@/features/market/hooks';
+import { buyTenCost, useBuyTen } from '@/features/trade/hooks';
 import { coins, pct } from '@/lib/format';
-import { ago } from '@/lib/time';
-import { avatarColors, colors, fonts, radii, sizes, space } from '@/theme';
+import { avatarColors, fonts, sizes, space } from '@/theme';
 import {
   Avatar,
   Body,
@@ -20,12 +20,18 @@ import {
   Num,
   PressableScale,
 } from '@/ui';
-import { useFeedLike, useFollow } from '../hooks';
 
 /** One meme filling the screen. The picture takes whatever height the rest leaves. */
-function FeedCardBase({ item, height, width }: { item: FeedItem; height: number; width: number }) {
-  const like = useFeedLike();
-  const follow = useFollow();
+function FeedCardBase({
+  item,
+  height,
+  width,
+}: {
+  item: MemeSummary;
+  height: number;
+  width: number;
+}) {
+  const like = useLike();
   const buyTen = useBuyTen();
   const picture = Math.min(width, height - DETAILS);
   const bought = buyTen.data?.trade;
@@ -33,14 +39,14 @@ function FeedCardBase({ item, height, width }: { item: FeedItem; height: number;
   return (
     <View style={[styles.card, { height }]}>
       <PressableScale
-        accessibilityLabel={`Open ${item.caption}`}
+        accessibilityLabel={`Open ${item.title}`}
         style={styles.picture}
         onPress={() => router.push({ pathname: '/meme/[id]', params: { id: item.id } })}
       >
         <MemeImage
           id={item.id}
           imageUrl={item.imageUrl}
-          caption={item.caption}
+          caption={item.title}
           height={picture}
           round={false}
         />
@@ -49,36 +55,14 @@ function FeedCardBase({ item, height, width }: { item: FeedItem; height: number;
       <View style={styles.details}>
         <View style={styles.row}>
           <View style={styles.main}>
-            {item.lastTrade && (
-              <View style={styles.trade}>
-                <View style={styles.live} />
-                <Caption color="text2" numberOfLines={1}>
-                  <Caption color="text" style={styles.strong}>
-                    @{item.lastTrade.username}
-                  </Caption>{' '}
-                  bought {item.lastTrade.shares} · {ago(item.lastTrade.at)}
-                </Caption>
-              </View>
-            )}
             <View style={styles.creator}>
               <Avatar name={item.creatorName} ring={avatarColors[item.creatorColor]} />
               <Body numberOfLines={1} style={[styles.strong, styles.shrink]}>
-                {item.mine ? 'You' : `@${item.creatorName}`}
+                @{item.creatorName}
               </Body>
-              {!item.mine && (
-                <Button
-                  label={item.following ? 'Following' : 'Follow'}
-                  accessibilityLabel={`${item.following ? 'Unfollow' : 'Follow'} ${item.creatorName}`}
-                  variant={item.following ? 'secondary' : 'primary'}
-                  compact
-                  onPress={() =>
-                    follow.mutate({ username: item.creatorName, following: !item.following })
-                  }
-                />
-              )}
             </View>
             <Body numberOfLines={2}>
-              {item.caption} · {item.holders} {item.holders === 1 ? 'holder' : 'holders'}
+              {item.title} · {item.holders} {item.holders === 1 ? 'holder' : 'holders'}
             </Body>
           </View>
           <View style={styles.actions}>
@@ -93,7 +77,7 @@ function FeedCardBase({ item, height, width }: { item: FeedItem; height: number;
               style={styles.share}
               onPress={() => {
                 Share.share({
-                  message: `“${item.caption}” on MemeX: ${pct(item.change24h)} today.`,
+                  message: `“${item.title}” on MemeX: ${pct(item.change24h)} today.`,
                 }).catch(() => {});
               }}
             >
@@ -113,10 +97,10 @@ function FeedCardBase({ item, height, width }: { item: FeedItem; height: number;
           </View>
           <Button
             label={buyTen.isPending ? 'Buying…' : 'Buy 10'}
-            detail={`${coins(item.buy10Cost)} coins`}
+            detail={`${coins(buyTenCost(item))} coins`}
             variant="buy"
             busy={buyTen.isPending}
-            accessibilityLabel={`Buy 10 shares for ${coins(item.buy10Cost)} coins`}
+            accessibilityLabel={`Buy 10 shares for ${coins(buyTenCost(item))} coins`}
             onPress={() => buyTen.buy(item, () => haptics.success())}
           />
         </View>
@@ -124,7 +108,7 @@ function FeedCardBase({ item, height, width }: { item: FeedItem; height: number;
           {buyTen.isError ? (
             <Caption color="loss">{buyTen.error.message}</Caption>
           ) : bought ? (
-            <Caption color="text2">✓ Bought 10 for {coins(bought.total)} coins</Caption>
+            <Caption color="text2">✓ Bought 10 for {coins(bought.amount)} coins</Caption>
           ) : (
             <Caption>Swipe up for the next meme</Caption>
           )}
@@ -152,22 +136,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space[12] },
   main: { flex: 1, gap: space[8] },
   shrink: { flexShrink: 1 },
-  trade: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[8],
-    paddingHorizontal: space[12],
-    paddingVertical: space[4],
-    borderRadius: radii.pill,
-    backgroundColor: colors.surface,
-  },
-  live: {
-    width: sizes.dot,
-    height: sizes.dot,
-    borderRadius: radii.pill,
-    backgroundColor: colors.gain,
-  },
   creator: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
   actions: { alignItems: 'center', gap: space[8] },
   share: {

@@ -1,30 +1,30 @@
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import type { Holding } from '@memex/shared';
+import type { PortfolioHolding } from '@memex/shared';
 import { MemeTile } from '@/features/market/components/MemeTile';
 import { coins, pct } from '@/lib/format';
 import { fonts, sizes, space } from '@/theme';
 import { Card, Change, Label, Num, PressableScale } from '@/ui';
 
-export function HoldingCard({ holding }: { holding: Holding }) {
-  const { memeId, caption, imageUrl, value, changePct } = holding;
+export function HoldingCard({ holding }: { holding: PortfolioHolding }) {
+  const { memeId, title, imageUrl, value, profitPct } = holding;
   return (
     <PressableScale
-      accessibilityLabel={`${caption}, worth ${coins(value)} coins, ${pct(changePct)}`}
+      accessibilityLabel={`${title}, worth ${coins(value)} coins, ${pct(profitPct)}`}
       onPress={() => router.push({ pathname: '/meme/[id]', params: { id: memeId } })}
     >
       <Card style={styles.card}>
         <View style={styles.top}>
           <MemeTile id={memeId} imageUrl={imageUrl} size={sizes.tile} />
           <Label numberOfLines={1} style={styles.caption}>
-            {caption}
+            {title}
           </Label>
         </View>
         <View>
           <Num variant="body" style={styles.value}>
             {coins(value)}
           </Num>
-          <Change value={changePct} />
+          <Change value={profitPct} />
         </View>
       </Card>
     </PressableScale>

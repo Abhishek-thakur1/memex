@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { PriceRange, type MemeDetail } from '@memex/shared';
+import { HistoryRange, type MemeView } from '@memex/shared';
 import { LikeButton } from '@/features/market/components/LikeButton';
 import { MemeImage } from '@/features/market/components/MemeImage';
 import { MoreSheet } from '@/features/market/components/MoreSheet';
 import { ReportSheet } from '@/features/market/components/ReportSheet';
-import { useLike, useMeme } from '@/features/market/hooks';
+import { useLike, useMeme, usePrices } from '@/features/market/hooks';
 import { TradeSheet } from '@/features/trade/components/TradeSheet';
 import { coins, pct, shareCount, signed } from '@/lib/format';
 import { fonts, radii, sizes, space } from '@/theme';
@@ -27,7 +27,12 @@ import {
   Skeleton,
 } from '@/ui';
 
-const PERIOD: Record<PriceRange, string> = { '1D': 'today', '1W': 'past week', ALL: 'all time' };
+const RANGES: Record<HistoryRange, { label: string; period: string }> = {
+  '1h': { label: '1H', period: 'past hour' },
+  '1d': { label: '1D', period: 'past day' },
+  '7d': { label: '1W', period: 'past week' },
+  all: { label: 'ALL', period: 'all time' },
+};
 type Sheet = 'buy' | 'sell' | 'report' | 'more';
 
 export default function MemeDetailScreen() {
@@ -54,7 +59,7 @@ export default function MemeDetailScreen() {
     );
   }
 
-  const owned = data.position?.shares ?? 0;
+  const owned = data.stake?.shares ?? 0;
   return (
     <Screen edges={['top', 'bottom']}>
       <View
@@ -89,8 +94,8 @@ export default function MemeDetailScreen() {
       {(sheet === 'buy' || sheet === 'sell') && (
         <TradeSheet
           memeId={data.id}
-          caption={data.caption}
-          price={data.price}
+          title={data.title}
+          supply={data.supply}
           side={sheet}
           owned={owned}
           onClosed={closed}
@@ -99,7 +104,7 @@ export default function MemeDetailScreen() {
       {sheet === 'report' && <ReportSheet memeId={data.id} onClosed={closed} />}
       {sheet === 'more' && (
         <MoreSheet
-          caption={data.caption}
+          caption={data.title}
           creatorName={data.creatorName}
           change={data.change24h}
           mine={data.mine}
@@ -111,15 +116,15 @@ export default function MemeDetailScreen() {
   );
 }
 
-function Detail({ meme }: { meme: MemeDetail }) {
-  const [range, setRange] = useState<PriceRange>('1D');
+function Detail({ meme }: { meme: MemeView }) {
+  const [range, setRange] = useState<HistoryRange>('1d');
   const [scrubbed, setScrubbed] = useState<number | null>(null);
-  const like = useLike(meme.id);
+  const like = useLike();
 
-  const data = meme.history[range];
-  const first = data[0] ?? meme.price;
+  const { data, isError, refetch } = usePrices(meme.id, range, meme.supply);
+  const first = data?.[0] ?? meme.price;
   const price = scrubbed ?? meme.price;
-  const change = range === '1D' && scrubbed === null ? meme.change24h : (price / first - 1) * 100;
+  const change = range === '1d' && scrubbed === null ? meme.change24h : (price / first - 1) * 100;
 
   return (
     <>
@@ -127,17 +132,21 @@ function Detail({ meme }: { meme: MemeDetail }) {
         <MemeImage
           id={meme.id}
           imageUrl={meme.imageUrl}
-          caption={meme.caption}
+          caption={meme.title}
           height={sizes.memeImage}
         />
         <View style={styles.titleRow}>
           <View style={styles.grow}>
-            <Body style={styles.strong}>{meme.caption}</Body>
+            <Body style={styles.strong}>{meme.title}</Body>
             <Caption>
               @{meme.creatorName} · {meme.holders} {meme.holders === 1 ? 'holder' : 'holders'}
             </Caption>
           </View>
-          <LikeButton liked={meme.liked} likes={meme.likes} onChange={(on) => like.mutate(on)} />
+          <LikeButton
+            liked={meme.liked}
+            likes={meme.likes}
+            onChange={(on) => like.mutate({ id: meme.id, liked: on })}
+          />
         </View>
         <View>
           <View style={styles.price}>
@@ -149,30 +158,40 @@ function Detail({ meme }: { meme: MemeDetail }) {
           </View>
           <Num color={change >= 0 ? 'gain' : 'loss'}>
             {pct(change)}
-            {scrubbed === null && <Num color="text3"> {PERIOD[range]}</Num>}
+            {scrubbed === null && <Num color="text3"> {RANGES[range].period}</Num>}
           </Num>
         </View>
       </View>
-      <AnimatedChartLine
-        data={data}
-        accessibilityLabel={`Price ${PERIOD[range]}: ${coins(meme.price)} coins, ${pct(change)}`}
-        onScrub={setScrubbed}
-        onScrubEnd={() => setScrubbed(null)}
-      />
+      {data ? (
+        <AnimatedChartLine
+          data={data}
+          accessibilityLabel={`Price ${RANGES[range].period}: ${coins(meme.price)} coins, ${pct(change)}`}
+          onScrub={setScrubbed}
+          onScrubEnd={() => setScrubbed(null)}
+        />
+      ) : isError ? (
+        <View style={styles.noChart}>
+          <Body color="text2">Couldn’t load the chart.</Body>
+          <Button label="Try again" variant="secondary" compact onPress={() => void refetch()} />
+        </View>
+      ) : (
+        <Skeleton height={sizes.chart} />
+      )}
       <View style={styles.ranges} accessibilityRole="tablist">
-        {PriceRange.options.map((r) => (
-          <Chip key={r} label={r} selected={r === range} onPress={() => setRange(r)} />
+        {HistoryRange.options.map((r) => (
+          <Chip
+            key={r}
+            label={RANGES[r].label}
+            selected={r === range}
+            onPress={() => setRange(r)}
+          />
         ))}
       </View>
-      {meme.position && (
+      {meme.stake && (
         <Card style={styles.position}>
-          <Figure label="You own" value={shareCount(meme.position.shares)} />
-          <Figure label="Value" value={coins(meme.position.value)} />
-          <Figure
-            label="Your P/L"
-            value={signed(meme.position.profit)}
-            up={meme.position.profit >= 0}
-          />
+          <Figure label="You own" value={shareCount(meme.stake.shares)} />
+          <Figure label="Value" value={coins(meme.stake.value)} />
+          <Figure label="Your P/L" value={signed(meme.stake.profit)} up={meme.stake.profit >= 0} />
         </Card>
       )}
     </>
@@ -202,6 +221,12 @@ const styles = StyleSheet.create({
   price: { flexDirection: 'row', alignItems: 'baseline', gap: space[8] },
   strong: { fontFamily: fonts.semibold },
   grow: { flex: 1 },
+  noChart: {
+    height: sizes.chart,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space[12],
+  },
   ranges: {
     flexDirection: 'row',
     gap: space[4],

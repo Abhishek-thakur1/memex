@@ -1,10 +1,10 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import type { Portfolio } from '@memex/shared';
+import type { MyPortfolio } from '@memex/shared';
 import { HoldingCard } from '@/features/portfolio/components/HoldingCard';
 import { NetWorth } from '@/features/portfolio/components/NetWorth';
-import { fonts, radii, sizes, space } from '@/theme';
-import { Body, Button, Card, Entrance, Heading, Label, PressableScale, Skeleton } from '@/ui';
+import { radii, sizes, space } from '@/theme';
+import { Body, Entrance, Heading, Label, PressableScale, Skeleton } from '@/ui';
 import { FirstTrade } from './FirstTrade';
 import { HomeHeader } from './HomeHeader';
 
@@ -32,7 +32,7 @@ function SectionTitle({
   );
 }
 
-function Holdings({ data, entering }: { data: Portfolio; entering: boolean }) {
+function Holdings({ data, entering }: { data: MyPortfolio; entering: boolean }) {
   return (
     <>
       <SectionTitle
@@ -59,28 +59,11 @@ function Holdings({ data, entering }: { data: Portfolio; entering: boolean }) {
 }
 
 /** Everything above the Trending rows. It scrolls with them as the list's header. */
-export function MarketTop({ data, entering }: { data: Portfolio; entering: boolean }) {
+export function MarketTop({ data, entering }: { data: MyPortfolio; entering: boolean }) {
   return (
     <View>
-      <HomeHeader
-        streakDays={data.streakDays}
-        streakFreezes={data.streakFreezes}
-        unread={data.unreadActivity}
-      />
-      <NetWorth series={data.netWorth} />
-      <Entrance index={0} enabled={entering} style={styles.padded}>
-        <Card style={styles.bonus}>
-          <Body style={styles.strong}>
-            Daily bonus
-            <Body color="text3">
-              {' '}
-              · quests {data.questsDone}/{data.questsTotal}
-            </Body>
-          </Body>
-          {/* Claiming is brick 6: coins are only ever added by the server. */}
-          <Button label={`Claim +${data.dailyBonus}`} compact />
-        </Card>
-      </Entrance>
+      <HomeHeader />
+      <NetWorth data={data} />
       {data.hasTraded ? (
         <Holdings data={data} entering={entering} />
       ) : (
@@ -114,15 +97,6 @@ export function MarketSkeleton() {
 
 const styles = StyleSheet.create({
   padded: { paddingHorizontal: space[20], paddingTop: space[16] },
-  bonus: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: space[4],
-    paddingLeft: space[16],
-    paddingRight: space[8],
-  },
-  strong: { fontFamily: fonts.semibold },
   sectionTitle: {
     flexDirection: 'row',
     alignItems: 'center',

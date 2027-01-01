@@ -2,6 +2,10 @@ import * as SecureStore from 'expo-secure-store';
 import { ErrorResponse, Tokens } from '@memex/shared';
 
 export const BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/v1';
+/** A picture's address. The API sends a path for the ones it serves itself. */
+export const imageUri = (url: string) =>
+  url.startsWith('/') ? BASE_URL.replace(/\/v1\/?$/, '') + url : url;
+
 const REFRESH_KEY = 'memex.refresh';
 const TIMEOUT = 15_000;
 
@@ -19,7 +23,7 @@ export class ApiError extends Error {
 }
 
 type Options = {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   auth?: boolean;
   timeout?: number;

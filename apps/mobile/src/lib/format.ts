@@ -1,21 +1,23 @@
 /**
- * Two decimals with Indian grouping: 1,02,480.50.
+ * Shows an amount, which is in units of 1/1000 coin, as coins with two decimals and Indian
+ * grouping: 102480500 is 1,02,480.50.
  * Hand-written instead of Intl because animated numbers call it on the UI thread, where Intl
- * isn't available. Display only: coin maths stays on the server.
+ * isn't available. Display only: the sums are done in whole units, see curve.ts in packages/shared.
  */
-export function coins(v: number): string {
+export function coins(amount: number): string {
   'worklet';
-  const [whole = '0', cents = '00'] = Math.abs(v).toFixed(2).split('.');
+  const cents = Math.round(Math.abs(amount) / 10);
+  const whole = String(Math.floor(cents / 100));
   const tail = whole.slice(-3);
   const head = whole.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
-  const negative = v < 0 && Number(whole + cents) > 0;
-  return `${negative ? '−' : ''}${head ? `${head},` : ''}${tail}.${cents}`;
+  const sign = amount < 0 && cents > 0 ? '−' : '';
+  return `${sign}${head ? `${head},` : ''}${tail}.${String(cents % 100).padStart(2, '0')}`;
 }
 
 /** Whole coins, for counting up: 10,000. */
-export function wholeCoins(v: number): string {
+export function wholeCoins(amount: number): string {
   'worklet';
-  return coins(Math.round(v)).slice(0, -3);
+  return coins(Math.round(amount / 1000) * 1000).slice(0, -3);
 }
 
 /** "+612.40" or "−81.00" */

@@ -21,8 +21,7 @@ export const fetchBlocked = () =>
 // MOCK(brick-5) PUT or DELETE /me/blocks/:username
 export const setBlocked = (username: string, blocked: boolean) =>
   respond(Ok, () => {
-    const color = world.memes.find((m) => m.creatorName === username)?.creatorColor ?? 'blue';
-    if (blocked) world.blocked.set(username, color);
+    if (blocked) world.blocked.set(username, 'violet');
     else world.blocked.delete(username);
     return { ok: true as const };
   });

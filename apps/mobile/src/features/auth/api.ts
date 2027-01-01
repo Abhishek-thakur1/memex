@@ -8,7 +8,7 @@ import {
   type OtpVerifyRequest,
 } from '@memex/shared';
 import { api, tokens } from '@/lib/apiClient';
-import { openAccount } from '@/mocks/world';
+import { resetWorld } from '@/mocks/world';
 
 export const requestCode = async (body: OtpRequest) =>
   OtpRequestResponse.parse(
@@ -19,9 +19,8 @@ export async function verifyCode(body: OtpVerifyRequest) {
   const session = OtpVerifyResponse.parse(
     await api<unknown>('/auth/otp/verify', { method: 'POST', body, auth: false }),
   );
-  // MOCK(brick-3) The account is real, its coins and trades are not yet. An address that starts
-  // with "demo" gets the full demo portfolio, any other a new trader's.
-  openAccount(body.email.toLowerCase().startsWith('demo'));
+  // The mocks of later bricks start over too, so nothing is left from whoever was here before.
+  resetWorld();
   return session;
 }
 

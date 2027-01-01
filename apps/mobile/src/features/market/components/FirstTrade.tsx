@@ -8,9 +8,9 @@ import { MemeTile } from './MemeTile';
 
 const MOVERS = 3;
 
-/** Stands where the holdings go until the first trade: the three memes that are up the most. */
+/** Stands where the holdings go until the first trade: the first three of Gainers. */
 export function FirstTrade() {
-  const { data, isError, isFetching, refetch } = useMemes('gainers');
+  const { data, isError, isFetching, refetch } = useMemes('top');
   const none = data?.length === 0;
 
   return (
@@ -20,7 +20,7 @@ export function FirstTrade() {
         <Body color="text2">
           {none
             ? 'No memes are listed yet. Check back soon, or list the first one.'
-            : 'These are up the most today. Open one to see its chart and buy a few shares.'}
+            : 'Here are three to start with. Open one to see its chart and buy a few shares.'}
         </Body>
       </View>
       {data ? (
@@ -30,12 +30,12 @@ export function FirstTrade() {
               <PressableScale
                 key={meme.id}
                 style={styles.row}
-                accessibilityLabel={`${meme.caption}, ${coins(meme.price)} coins, ${pct(meme.change24h)}`}
+                accessibilityLabel={`${meme.title}, ${coins(meme.price)} coins, ${pct(meme.change24h)}`}
                 onPress={() => router.push({ pathname: '/meme/[id]', params: { id: meme.id } })}
               >
                 <MemeTile id={meme.id} imageUrl={meme.imageUrl} />
                 <Body numberOfLines={1} style={styles.caption}>
-                  {meme.caption}
+                  {meme.title}
                 </Body>
                 <View style={styles.right}>
                   <Num variant="body" style={styles.strong}>

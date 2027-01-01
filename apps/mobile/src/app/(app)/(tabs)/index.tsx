@@ -8,7 +8,7 @@ import { usePortfolio } from '@/features/portfolio/hooks';
 import { durations, space } from '@/theme';
 import { Disclaimer, Entrance, ErrorState, Screen, StateView } from '@/ui';
 
-/** Trending rows follow the bonus row and the holdings cards in the stagger. */
+/** Trending rows follow the holdings cards in the stagger. */
 const FIRST_ROW = 4;
 const ENTRANCE_MS = durations.stagger * 12 + durations.base;
 
@@ -58,20 +58,17 @@ export default function MarketScreen() {
         )}
         ListHeaderComponent={<MarketTop data={portfolio.data} entering={entering} />}
         ListEmptyComponent={
-          <StateView
-            icon="market"
-            title="No memes listed yet"
-            note="Be the first: tap + to list one."
-          />
+          <StateView icon="market" title="No memes listed yet" note="Check back soon." />
         }
         ListFooterComponent={
           <View style={styles.footer}>
             <Disclaimer />
           </View>
         }
+        onEndReached={() => memes.hasNextPage && !memes.isFetching && void memes.fetchNextPage()}
         showsVerticalScrollIndicator={false}
         onRefresh={refetch}
-        refreshing={portfolio.isRefetching || memes.isRefetching}
+        refreshing={portfolio.isRefetching || (memes.isRefetching && !memes.isFetchingNextPage)}
       />
     </Screen>
   );

@@ -2,7 +2,7 @@ import { memo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
-import type { LeaderboardEntry, LeaderboardTab } from '@memex/shared';
+import type { LeaderboardEntry, LeaderboardPeriod } from '@memex/shared';
 import { Podium } from '@/features/leaderboard/components/Podium';
 import { YouCard } from '@/features/leaderboard/components/YouCard';
 import { useLeaderboard } from '@/features/leaderboard/hooks';
@@ -20,15 +20,14 @@ import {
   StateView,
 } from '@/ui';
 
-const TABS: { key: LeaderboardTab; label: string }[] = [
+// Friends joins them with follows, in brick 7.
+const TABS: { key: LeaderboardPeriod; label: string }[] = [
   { key: 'today', label: 'Today' },
-  { key: 'all_time', label: 'All-time' },
-  { key: 'friends', label: 'Friends' },
+  { key: 'all', label: 'All-time' },
 ];
-const NOTE: Record<LeaderboardTab, string> = {
+const NOTE: Record<LeaderboardPeriod, string> = {
   today: 'Net worth gain since 00:00 IST · resets at midnight',
-  all_time: 'Net worth gain since joining',
-  friends: 'Traders you follow · gain since 00:00 IST',
+  all: 'Net worth gain since joining',
 };
 const PODIUM = 3;
 
@@ -51,7 +50,7 @@ const Row = memo(function Row({ entry }: { entry: LeaderboardEntry }) {
 });
 
 export default function LeaderboardScreen() {
-  const [tab, setTab] = useState<LeaderboardTab>('today');
+  const [tab, setTab] = useState<LeaderboardPeriod>('today');
   const { data, isError, isFetching, isRefetching, refetch } = useLeaderboard(tab);
 
   return (
@@ -77,14 +76,10 @@ export default function LeaderboardScreen() {
             ) : (
               <StateView
                 icon="leaders"
-                title={tab === 'friends' ? 'No friends here yet' : 'Nobody has traded yet'}
-                note={
-                  tab === 'friends'
-                    ? 'Follow traders from the Swipe tab to race them.'
-                    : 'Make a trade and take the top spot.'
-                }
-                action={tab === 'friends' ? 'Find traders' : 'Go to the market'}
-                onAction={() => router.navigate(tab === 'friends' ? '/swipe' : '/')}
+                title="Nobody has traded yet"
+                note="Make a trade and take the top spot."
+                action="Go to the market"
+                onAction={() => router.navigate('/')}
               />
             )
           }

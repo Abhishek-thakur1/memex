@@ -1,11 +1,5 @@
 import { z } from 'zod';
 
-/**
- * An amount of virtual coins, already worked out and rounded to 2 decimals by the server.
- * For showing only: never add, subtract or multiply these on the client.
- */
-export const Coins = z.number();
-
 /** Virtual coins in whole units of 1/1000 coin, as in curve.ts. Negative for a loss. */
 export const Amount = z.int();
 

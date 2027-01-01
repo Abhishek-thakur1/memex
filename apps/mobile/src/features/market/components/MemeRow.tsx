@@ -1,24 +1,24 @@
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import type { Meme } from '@memex/shared';
+import type { MemeSummary } from '@memex/shared';
 import { coins, pct } from '@/lib/format';
 import { colors, fonts, sizes, space } from '@/theme';
 import { Body, Caption, Change, Num, PressableScale } from '@/ui';
 
 import { MemeTile } from './MemeTile';
 
-function MemeRowBase({ meme }: { meme: Meme }) {
+function MemeRowBase({ meme }: { meme: MemeSummary }) {
   return (
     <PressableScale
       style={styles.row}
-      accessibilityLabel={`${meme.caption}, ${coins(meme.price)} coins, ${pct(meme.change24h)}`}
+      accessibilityLabel={`${meme.title}, ${coins(meme.price)} coins, ${pct(meme.change24h)}`}
       onPress={() => router.push({ pathname: '/meme/[id]', params: { id: meme.id } })}
     >
       <MemeTile id={meme.id} imageUrl={meme.imageUrl} />
       <View style={styles.middle}>
         <Body style={styles.strong} numberOfLines={1}>
-          {meme.caption}
+          {meme.title}
         </Body>
         <Caption>@{meme.creatorName}</Caption>
       </View>

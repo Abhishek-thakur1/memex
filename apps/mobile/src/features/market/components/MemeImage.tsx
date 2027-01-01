@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
+import { imageUri } from '@/lib/apiClient';
 import { durations, memeTiles, radii } from '@/theme';
 
 type Props = {
@@ -13,7 +14,7 @@ type Props = {
 /** The whole meme, never cropped, over a blurred copy of itself that fills the sides. */
 export function MemeImage({ id, imageUrl, caption, height, round = true }: Props) {
   const hash = [...id].reduce((sum, c) => sum + c.charCodeAt(0), 0);
-  const source = imageUrl === null ? null : { uri: imageUrl };
+  const source = imageUrl === null ? null : { uri: imageUri(imageUrl) };
   return (
     <View
       accessible

@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
-import type { Trade } from '@memex/shared';
+import type { TradeRecord } from '@memex/shared';
 import { MemeTile } from '@/features/market/components/MemeTile';
 import { useHistory } from '@/features/trade/hooks';
 import { coins, shareCount } from '@/lib/format';
@@ -19,29 +19,29 @@ import {
   StateView,
 } from '@/ui';
 
-function TradeRow({ trade }: { trade: Trade }) {
+function TradeRow({ trade }: { trade: TradeRecord }) {
   const bought = trade.side === 'buy';
   const what = `${bought ? 'Bought' : 'Sold'} ${shareCount(trade.shares)}`;
   return (
     <PressableScale
       style={styles.row}
-      accessibilityLabel={`${what} of ${trade.caption} for ${coins(trade.total)} coins, ${ago(trade.at)}`}
+      accessibilityLabel={`${what} of ${trade.title} for ${coins(trade.amount)} coins, ${ago(trade.at)}`}
       onPress={() => router.push({ pathname: '/meme/[id]', params: { id: trade.memeId } })}
     >
       <MemeTile id={trade.memeId} imageUrl={trade.imageUrl} />
       <View style={styles.middle}>
         <Body numberOfLines={1} style={styles.strong}>
-          {trade.caption}
+          {trade.title}
         </Body>
         <Caption>
-          {what} at {coins(trade.avgPrice)}
+          {what} at {coins(trade.amount / trade.shares)}
         </Caption>
       </View>
       <View style={styles.right}>
         {/* Coins leaving or arriving. Not a gain or a loss, so no colour. */}
         <Num variant="body" style={styles.strong}>
           {bought ? '−' : '+'}
-          {coins(trade.total)}
+          {coins(trade.amount)}
         </Num>
         <Caption>{ago(trade.at)}</Caption>
       </View>
@@ -50,7 +50,8 @@ function TradeRow({ trade }: { trade: Trade }) {
 }
 
 export default function HistoryScreen() {
-  const { data, isError, isFetching, isRefetching, refetch } = useHistory();
+  const history = useHistory();
+  const { data, isError, isFetching, refetch } = history;
   return (
     <Screen edges={['top', 'bottom']}>
       <Header title="History" />
@@ -67,7 +68,8 @@ export default function HistoryScreen() {
             />
           }
           onRefresh={() => void refetch()}
-          refreshing={isRefetching}
+          refreshing={history.isRefetching && !history.isFetchingNextPage}
+          onEndReached={() => history.hasNextPage && !isFetching && void history.fetchNextPage()}
         />
       ) : isError ? (
         <ErrorState what="your history" onRetry={() => void refetch()} busy={isFetching} />

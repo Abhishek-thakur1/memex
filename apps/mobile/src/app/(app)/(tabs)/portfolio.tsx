@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { FlashList } from '@shopify/flash-list';
-import type { Holding } from '@memex/shared';
+import type { PortfolioHolding } from '@memex/shared';
 import { HoldingRow } from '@/features/portfolio/components/HoldingRow';
 import { WorthCard } from '@/features/portfolio/components/WorthCard';
 import { usePortfolio } from '@/features/portfolio/hooks';
@@ -24,13 +24,19 @@ const SORTS: { key: Sort; label: string }[] = [
   { key: 'value', label: 'Value' },
   { key: 'profit', label: 'P/L' },
 ];
-const by: Record<Sort, (a: Holding, b: Holding) => number> = {
+const by: Record<Sort, (a: PortfolioHolding, b: PortfolioHolding) => number> = {
   value: (a, b) => b.value - a.value,
   profit: (a, b) => b.profit - a.profit,
 };
 
 export default function PortfolioScreen() {
-  const { data, isError, isFetching, isRefetching, refetch } = usePortfolio();
+  const { data, isError, isFetching, refetch } = usePortfolio({ poll: true });
+  // Only a pull shows the spinner, not the check every 5 seconds.
+  const [pulling, setPulling] = useState(false);
+  const pull = () => {
+    setPulling(true);
+    void refetch().finally(() => setPulling(false));
+  };
   const [sort, setSort] = useState<Sort>('value');
 
   const top = (
@@ -103,8 +109,8 @@ export default function PortfolioScreen() {
         }
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.page}
-        onRefresh={() => void refetch()}
-        refreshing={isRefetching}
+        onRefresh={pull}
+        refreshing={pulling}
       />
     </Screen>
   );

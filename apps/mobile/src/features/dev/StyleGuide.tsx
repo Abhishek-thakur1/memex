@@ -100,15 +100,15 @@ export function StyleGuide() {
         </View>
       </Section>
       <Section title="Type">
-        <Hero>{coins(16902.75)}</Hero>
+        <Hero>{coins(16_902_750)}</Hero>
         <Display>Buy early.</Display>
         <Title>Your holdings</Title>
         <Heading>Trending now</Heading>
         <Body>Placement season vs my CGPA</Body>
         <Label>Holders · 214</Label>
         <Caption>Every number uses tabular figures</Caption>
-        <Num>{coins(1111.11)}</Num>
-        <Num>{coins(8888.88)}</Num>
+        <Num>{coins(1_111_110)}</Num>
+        <Num>{coins(8_888_880)}</Num>
       </Section>
       <Section title="Space">
         <View style={styles.wrap}>
@@ -301,7 +301,7 @@ function Chart() {
 }
 
 function Numbers() {
-  const [value, setValue] = useState(16902.75);
+  const [value, setValue] = useState(16_902_750);
   return (
     <Section title="Animated number">
       <AnimatedNumber value={value} />

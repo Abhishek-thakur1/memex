@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
+import { imageUri } from '@/lib/apiClient';
 import { durations, memeTiles, radii, sizes } from '@/theme';
 
 type Props = { id: string; imageUrl: string | null; size?: number };
@@ -12,7 +13,7 @@ export function MemeTile({ id, imageUrl, size = sizes.thumb }: Props) {
     <View style={[styles.tile, { width: size, height: size, backgroundColor }]}>
       {imageUrl !== null && (
         <Image
-          source={{ uri: imageUrl }}
+          source={{ uri: imageUri(imageUrl) }}
           recyclingKey={id}
           contentFit="cover"
           transition={durations.fast}

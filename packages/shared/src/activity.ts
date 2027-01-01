@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Coins, Id, Timestamp } from './common.ts';
+import { Amount, Id, Timestamp } from './common.ts';
 
 const base = { id: Id, at: Timestamp, unread: z.boolean() };
 const meme = { memeId: Id, caption: z.string() };
@@ -39,7 +39,7 @@ export const ActivityItem = z.discriminatedUnion('kind', [
     ...base,
     kind: z.literal('quests_done'),
     quests: z.number().int().positive(),
-    reward: Coins,
+    reward: Amount,
     streakDays: z.number().int().nonnegative(),
   }),
 ]);

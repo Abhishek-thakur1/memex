@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type { NetWorthRange, Portfolio } from '@memex/shared';
+import type { MyPortfolio, NetWorthRange } from '@memex/shared';
 import { coins, delta } from '@/lib/format';
 import { colors, radii, space } from '@/theme';
 import { AnimatedChartLine, AnimatedNumber, Body, Caption, Chip, Num } from '@/ui';
@@ -13,16 +13,18 @@ const RANGES: { key: NetWorthRange; period: string }[] = [
 ];
 
 /** The big number, its change line and the chart. All three follow the finger while scrubbing. */
-export function NetWorth({ series }: { series: Portfolio['netWorth'] }) {
+export function NetWorth({ data: portfolio }: { data: MyPortfolio }) {
   const [range, setRange] = useState<NetWorthRange>('1D');
   const [scrubbed, setScrubbed] = useState<number | null>(null);
 
-  const data = series[range];
+  const data = portfolio.history[range];
   const first = data[0] ?? 0;
   const latest = data.at(-1) ?? 0;
   const value = scrubbed ?? latest;
-  const change = value - first;
-  const percent = first === 0 ? 0 : (change / first) * 100;
+  // Today counts from 00:00 IST, like the leaderboard. The line itself is the last 24 hours.
+  const today = range === '1D' && scrubbed === null;
+  const change = today ? portfolio.dayChange : value - first;
+  const percent = today ? portfolio.dayChangePct : first === 0 ? 0 : (change / first) * 100;
   const period = RANGES.find((r) => r.key === range)?.period ?? '';
 
   return (

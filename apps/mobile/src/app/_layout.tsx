@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { onSignedOut, restoreSession } from '@/features/auth/session';
 import { ApiError } from '@/lib/apiClient';
+import { useAppFocus } from '@/lib/focus';
 import { colors } from '@/theme';
 import { useAppFonts } from '@/theme/fonts';
 
@@ -18,6 +19,7 @@ const retry = (failures: number, error: Error) =>
 
 export default function RootLayout() {
   const ready = useAppFonts();
+  useAppFocus();
   const [client] = useState(
     () => new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry } } }),
   );

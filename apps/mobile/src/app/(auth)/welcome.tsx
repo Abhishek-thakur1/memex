@@ -7,12 +7,12 @@ import {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import type { Meme } from '@memex/shared';
+import { STARTING_COINS, type MemeSummary } from '@memex/shared';
 import { enterApp } from '@/features/auth/enter';
 import { useSession } from '@/features/auth/session';
 import { MemeTile } from '@/features/market/components/MemeTile';
 import { useMemes } from '@/features/market/hooks';
-import { useBuyTen } from '@/features/trade/hooks';
+import { buyTenCost, useBuyTen } from '@/features/trade/hooks';
 import { coins, wholeCoins } from '@/lib/format';
 import { colors, durations, easings, fonts, radii, sizes, space } from '@/theme';
 import {
@@ -31,18 +31,17 @@ import {
   Title,
 } from '@/ui';
 
-const START = 10_000;
-
 function Balance() {
   const reduced = useReducedMotion();
-  const shown = useSharedValue(reduced ? START : 0);
+  const shown = useSharedValue(reduced ? STARTING_COINS : 0);
   useEffect(() => {
-    if (!reduced) shown.set(withTiming(START, { duration: durations.count, easing: easings.out }));
+    if (!reduced)
+      shown.set(withTiming(STARTING_COINS, { duration: durations.count, easing: easings.out }));
   }, [reduced, shown]);
   const text = useDerivedValue(() => wholeCoins(shown.get()));
   return (
     <View style={styles.balance}>
-      <AnimatedText text={text} label={wholeCoins(START)} variant="counter" />
+      <AnimatedText text={text} label={wholeCoins(STARTING_COINS)} variant="counter" />
       <Body color="text2">coins</Body>
     </View>
   );
@@ -50,11 +49,11 @@ function Balance() {
 
 export default function WelcomeScreen() {
   const user = useSession();
-  const movers = useMemes('gainers');
+  const movers = useMemes('top');
   const buyTen = useBuyTen();
   if (!user) return <Redirect href="/sign-in" />;
 
-  const buy = (meme: Meme) =>
+  const buy = (meme: MemeSummary) =>
     buyTen.buy(meme, ({ trade }) => {
       enterApp();
       router.push({ pathname: '/trade/[id]', params: { id: trade.id } });
@@ -93,13 +92,13 @@ export default function WelcomeScreen() {
       <View style={styles.title}>
         <Title accessibilityRole="header">Make your first trade</Title>
         <Body color="text2">
-          These are moving most right now. 10 shares is a small first bet. You can sell any time.
+          Here are three to start with. 10 shares is a small first bet. You can sell any time.
         </Body>
       </View>
       <View style={styles.list}>
         {movers.data ? (
           movers.data.length === 0 ? (
-            <StateView title="No memes listed yet" note="Look around, or list the first one." />
+            <StateView title="No memes listed yet" note="Look around, and check back soon." />
           ) : (
             movers.data.slice(0, 3).map((meme, i) => (
               <Entrance key={meme.id} index={i}>
@@ -107,7 +106,7 @@ export default function WelcomeScreen() {
                   <MemeTile id={meme.id} imageUrl={meme.imageUrl} size={sizes.thumbLarge} />
                   <View style={styles.grow}>
                     <Body numberOfLines={1} style={styles.strong}>
-                      {meme.caption}
+                      {meme.title}
                     </Body>
                     <View style={styles.price}>
                       <Num>{coins(meme.price)}</Num>
@@ -116,11 +115,11 @@ export default function WelcomeScreen() {
                   </View>
                   <Button
                     label={busyId === meme.id ? 'Buying…' : 'Buy 10'}
-                    detail={coins(meme.buy10Cost)}
+                    detail={coins(buyTenCost(meme))}
                     variant="buy"
                     compact
                     busy={buyTen.isPending}
-                    accessibilityLabel={`Buy 10 shares of ${meme.caption} for ${coins(meme.buy10Cost)} coins`}
+                    accessibilityLabel={`Buy 10 shares of ${meme.title} for ${coins(buyTenCost(meme))} coins`}
                     onPress={() => buy(meme)}
                   />
                 </Card>

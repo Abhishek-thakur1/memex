@@ -2,13 +2,10 @@ import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSession } from '@/features/auth/session';
 import { colors, fonts, radii, sizes, space } from '@/theme';
-import { Body, Icon, Label, PressableScale } from '@/ui';
+import { Body, Icon, PressableScale } from '@/ui';
 
-type Props = { streakDays: number; streakFreezes: number; unread: boolean };
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
-export function HomeHeader({ streakDays, streakFreezes, unread }: Props) {
+/** The streak and the bell's dot join it with bricks 6 and 7. */
+export function HomeHeader() {
   const user = useSession();
   return (
     <View style={styles.header}>
@@ -21,20 +18,12 @@ export function HomeHeader({ streakDays, streakFreezes, unread }: Props) {
       >
         <Body style={styles.initial}>{(user?.username?.[0] ?? '?').toUpperCase()}</Body>
       </PressableScale>
-      <View style={styles.streak}>
-        <Icon name="streak" color="accent" size={space[16]} />
-        <Label>
-          {plural(streakDays, 'day')}
-          <Label color="text3"> · {plural(streakFreezes, 'freeze')}</Label>
-        </Label>
-      </View>
       <PressableScale
-        accessibilityLabel={unread ? 'Activity, new items' : 'Activity'}
+        accessibilityLabel="Activity"
         style={styles.bell}
         onPress={() => router.push('/activity')}
       >
         <Icon name="bell" size={space[24]} />
-        {unread && <View style={styles.unread} />}
       </PressableScale>
     </View>
   );
@@ -60,31 +49,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   initial: { fontFamily: fonts.bold },
-  streak: {
-    height: sizes.chip,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[8],
-    paddingHorizontal: space[12],
-    borderRadius: radii.chip,
-    backgroundColor: colors.surface,
-    borderWidth: sizes.hairline,
-    borderColor: colors.line,
-  },
   bell: {
     width: sizes.touch,
     height: sizes.touch,
     marginLeft: 'auto',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  unread: {
-    position: 'absolute',
-    top: space[12],
-    right: space[12],
-    width: sizes.dot,
-    height: sizes.dot,
-    borderRadius: radii.pill,
-    backgroundColor: colors.accent,
   },
 });

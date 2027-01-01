@@ -1,75 +1,32 @@
 import {
   LikeResponse,
-  MemeDetail,
-  MemeList,
+  MemePage,
+  MemeView,
   Ok,
-  type MarketTab,
+  PriceHistory,
+  type HistoryRange,
+  type MemeSort,
   type ReportReason,
 } from '@memex/shared';
-import { currentUser } from '@/features/auth/session';
-import { ApiError } from '@/lib/apiClient';
-import { round1, round2, saleOf } from '@/mocks/curve';
+import { api } from '@/lib/apiClient';
 import { respond } from '@/mocks/respond';
-import { memeCard, visibleMemes, world } from '@/mocks/world';
+import { world } from '@/mocks/world';
 
-const me = () => currentUser()?.username ?? 'you';
-
-export function findMeme(id: string) {
-  const meme = world.memes.find((m) => m.id === id);
-  if (!meme) throw new ApiError(404, 'NOT_FOUND', 'This meme isn’t listed any more.');
-  return meme;
+export async function fetchMemes(sort: MemeSort, cursor: string | null): Promise<MemePage> {
+  const from = cursor === null ? '' : `&cursor=${encodeURIComponent(cursor)}`;
+  const page = MemePage.parse(await api<unknown>(`/memes?sort=${sort}${from}`));
+  // MOCK(brick-5) The server will leave out blocked creators itself.
+  return { ...page, items: page.items.filter((m) => !world.blocked.has(m.creatorName)) };
 }
 
-// MOCK(brick-2) GET /memes?tab=
-export const fetchMemes = (tab: MarketTab) =>
-  respond(
-    MemeList,
-    () => {
-      const list = visibleMemes().map((m) => memeCard(m, me()));
-      if (tab === 'gainers') return list.sort((a, b) => b.change24h - a.change24h);
-      if (tab === 'losers') return list.sort((a, b) => a.change24h - b.change24h);
-      return list;
-    },
-    () => [],
-  );
+export const fetchMeme = async (id: string) => MemeView.parse(await api<unknown>(`/memes/${id}`));
 
-// MOCK(brick-2) GET /memes/:id
-export const fetchMeme = (id: string) =>
-  respond(MemeDetail, () => {
-    const m = findMeme(id);
-    const held = world.positions.get(id);
-    const value = held ? saleOf(m.supply, held.shares) : 0;
-    return {
-      ...memeCard(m, me()),
-      holders: m.holders,
-      likes: m.likes,
-      liked: m.liked,
-      mine: m.creatorName === '',
-      history: m.history,
-      position: held
-        ? {
-            shares: held.shares,
-            avgPrice: round2(held.cost / held.shares),
-            value,
-            profit: round2(value - held.cost),
-            profitPct: round1((value / held.cost - 1) * 100),
-          }
-        : null,
-    };
-  });
+export const fetchPrices = async (id: string, range: HistoryRange) =>
+  PriceHistory.parse(await api<unknown>(`/memes/${id}/history?range=${range}`));
 
-// MOCK(brick-2) PUT or DELETE /memes/:id/like
-export const setLike = (id: string, liked: boolean) =>
-  respond(LikeResponse, () => {
-    const m = findMeme(id);
-    if (m.liked !== liked) m.likes += liked ? 1 : -1;
-    m.liked = liked;
-    return { liked, likes: m.likes };
-  });
+export const setLike = async (id: string, liked: boolean) =>
+  LikeResponse.parse(await api<unknown>(`/memes/${id}/like`, { method: liked ? 'PUT' : 'DELETE' }));
 
 // MOCK(brick-5) POST /memes/:id/report
-export const reportMeme = (id: string, _reason: ReportReason) =>
-  respond(Ok, () => {
-    findMeme(id);
-    return { ok: true as const };
-  });
+export const reportMeme = (_id: string, _reason: ReportReason) =>
+  respond(Ok, () => ({ ok: true as const }));

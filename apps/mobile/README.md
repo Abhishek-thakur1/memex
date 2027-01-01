@@ -75,7 +75,8 @@ Use `npx expo install <package>` from this folder so versions match the SDK
 ## What works today
 
 - Route skeleton: `(auth)/sign-in`, tabs (Market, Portfolio, Leaders, Profile), `meme/[id]`, `upload`.
-- Market feed renders **mock data** through the real hook (`useMemes`); swap `api.ts` to the backend later.
+- The market, trading, portfolio and leaderboard use the real API. Parts of later bricks still run on
+  `src/mocks`; each is marked `MOCK(brick-N)`.
 - A small line under the Market header shows `/v1/health` from the API (`useHealth`, every 30 s).
 - Theme tokens and fonts match the design prototype (Bricolage Grotesque + Inter, tabular numbers).
 - `apiClient`: base URL, bearer token from SecureStore, `{ error: { code, message } }` parsed with the shared schema.

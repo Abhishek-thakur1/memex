@@ -12,8 +12,11 @@ about 2 hours on weekday evenings, so prefer finished over fancy.
 - **No random coin rewards** (spin wheels, mystery boxes) and no guilt or fake-urgency notifications.
 - **Price comes only from the bonding curve**: `price(s) = 10 × (1 + s/1000)`,
   `cost(s, n) = 10 × (n + (2sn + n²)/2000)`. Likes and activity affect ranking, never price.
-- **All coin maths runs on the server, in SQL `NUMERIC`.** Never JS floats for coins.
-- **Trades are one transaction** with `SELECT … FOR UPDATE` on the user and the meme, plus an
+- **Coins are whole numbers of 1/1000 coin** (10.00 coins is `10_000`), `bigint` in Postgres and
+  integers in JS, so every sum is exact. Never floats for coins. The server decides every amount; the
+  app uses the same curve (`packages/shared/src/curve.ts`) only to preview, and only
+  `apps/mobile/src/lib/format.ts` rounds to two decimals.
+- **Trades are one transaction** with `SELECT … FOR UPDATE` on the meme, then the user, plus an
   idempotency key. Balance can never go negative.
 - **AI moderation fails closed**: nothing is listed without passing the check.
 - **Secrets never go in the app or the repo.** AI calls happen only on the server.
@@ -36,6 +39,7 @@ about 2 hours on weekday evenings, so prefer finished over fancy.
 docker compose --profile dev up -d    # Postgres, Redis, Mailpit (emails: http://localhost:8025)
 cd apps/api && npm run dev            # API on :3000, health at /v1/health
 cd apps/api && npm run dev:worker     # background worker
+cd apps/api && npm run seed           # adds the 30 starter memes; safe to run again
 cd apps/api && npm test               # needs Postgres + Redis; uses its own test database
 cd apps/api && npm run typecheck      # must pass before every commit
 docker compose --profile prod up -d --build   # production (on the server)
@@ -53,13 +57,13 @@ docker compose --profile prod up -d --build   # production (on the server)
 
 ## Build order ("bricks")
 
-0. Skeleton: Docker, health check, deploy ← **current**
-1. Auth: email OTP via SES, JWT (15 min) + rotating refresh token (30 days), onboarding
-2. Market: memes table, seed data, feed + detail on real data
-3. Trading: curve maths, safe trade transaction + tests, portfolio
-4. Live prices over SSE
+0. Skeleton: Docker, health check, deploy (done)
+1. Auth: email OTP via SES, JWT (15 min) + rotating refresh token (30 days), onboarding (done)
+2. Market: memes table, seed data, feed + detail on real data (done)
+3. Trading: curve maths, safe trade transaction + tests, portfolio, leaderboard (done)
+4. Live prices over SSE ← **next**
 5. Upload + AI moderation, report/block, account deletion, legal pages → closed test opens
-6. Leaderboard, push, daily bonus, streak (with freeze), quests
+6. Push, daily bonus, streak (with freeze), quests
 7. Swipe feed, follows, activity, profile (after launch)
 8. AI portfolio roast, Sentry, CI, store listing
 

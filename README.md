@@ -8,7 +8,7 @@ apps/
   api/      Fastify API + BullMQ worker (one package, two entry points)
   mobile/   Expo app (Expo Router), see apps/mobile/README.md
 packages/
-  shared/   Zod schemas used by both sides (error shape, /v1/health)
+  shared/   The price curve and the Zod schemas, used by both sides
 docker-compose.yml   Postgres 16 + Redis 7 (+ API, worker, Caddy with --profile prod)
 Caddyfile            Automatic HTTPS in production
 ```
@@ -26,6 +26,7 @@ npm install
 cd apps/api
 cp .env.example .env                  # then fill in JWT_SECRET and OTP_PEPPER
 npm run dev                           # http://localhost:3000/v1/health
+npm run seed                          # adds the 30 starter memes; safe to run again
 
 # 3. Worker (second terminal)
 npm run dev:worker                    # prints "[worker] ready", then a heartbeat every minute
@@ -56,6 +57,7 @@ Before committing: `npm run typecheck`, `npm run lint` and `npm run format:check
 ## Conventions
 
 - Every response error is `{ "error": { "code", "message" } }`.
-- Coins and prices are `NUMERIC` in Postgres and stay strings in JS: maths happens in SQL.
+- Coins are whole numbers of 1/1000 coin (`bigint` in Postgres, integers in JS), so sums are exact.
+  Only the app's `format.ts` rounds them to two decimals.
 - Slow work (AI, push, timed jobs) goes to the worker, never inside a request.
 - Never log tokens, one-time codes or emails.

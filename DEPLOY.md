@@ -49,6 +49,7 @@ nano .env                  # those three, DOMAIN=api.yourdomain.com and the SES 
 docker compose --profile prod up -d --build
 docker compose ps                 # all five services "running" / "healthy"
 docker compose logs -f caddy      # watch it fetch the HTTPS certificate (about 30 s)
+docker compose exec api node dist/seed.js    # adds the 30 starter memes
 ```
 
 Sign-in codes go out through **Amazon SES** (region ap-south-1). Verify your domain there, ask AWS to
@@ -72,9 +73,15 @@ Then open the same URL on your phone with Wi-Fi off. **Brick 0 is done.**
 ## Updating later
 
 ```bash
-cd memex && git pull && docker compose --profile prod up -d --build
+bash ~/memex/scripts/backup.sh        # first: the new version may change the database
+cd ~/memex && git pull && docker compose --profile prod up -d --build
+docker compose logs api | tail        # wait for the API to be up: it runs new migrations first
+docker compose exec api node dist/seed.js                     # new starter memes, if there are any
 docker compose --profile prod up -d --force-recreate caddy    # only if the Caddyfile changed
 ```
+
+The seed is safe to run any number of times: it only adds memes that aren't there yet, and never
+touches anyone's shares, coins or prices.
 
 ## Backups
 

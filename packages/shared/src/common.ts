@@ -6,6 +6,12 @@ import { z } from 'zod';
  */
 export const Coins = z.number();
 
+/** Virtual coins in whole units of 1/1000 coin, as in curve.ts. Negative for a loss. */
+export const Amount = z.int();
+
+/** Where the next page starts. Null on the last page. */
+export const Cursor = z.string().min(1).max(200);
+
 export const Id = z.string().min(1);
 export const Timestamp = z.iso.datetime();
 

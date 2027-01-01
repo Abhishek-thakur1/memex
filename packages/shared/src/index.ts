@@ -1,6 +1,7 @@
 export * from './activity.ts';
 export * from './auth.ts';
 export * from './common.ts';
+export * from './curve.ts';
 export * from './error.ts';
 export * from './health.ts';
 export * from './leaderboard.ts';

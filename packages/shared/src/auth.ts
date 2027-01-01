@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AvatarColor, Coins, Id, Username } from './common.ts';
+import { Amount, AvatarColor, Id, Username } from './common.ts';
 
 /** The Terms a new trader agrees to. Change it whenever the text of the Terms changes. */
 export const TERMS_VERSION = '2026-12-v1';
@@ -48,7 +48,7 @@ export const RefreshRequest = z.object({ refreshToken: z.string().min(1).max(512
 export type RefreshRequest = z.infer<typeof RefreshRequest>;
 
 /** GET /v1/me */
-export const Me = User.extend({ coins: Coins });
+export const Me = User.extend({ coins: Amount });
 export type Me = z.infer<typeof Me>;
 
 /**

@@ -8,10 +8,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await Promise.all([
-    pool.query('truncate users, otp_codes, refresh_tokens cascade'),
-    redis.flushdb(),
-  ]);
+  await Promise.all([pool.query('truncate users, otp_codes cascade'), redis.flushdb()]);
 });
 
 afterAll(async () => {

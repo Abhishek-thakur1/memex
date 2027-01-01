@@ -35,7 +35,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         added.rows[0] ??
         (
           await db.query<UserRow>(
-            `select ${USER_COLUMNS} from users where email = $1 and deleted_at is null`,
+            `select ${USER_COLUMNS} from users where email = $1 and deleted_at is null and not is_house`,
             [email],
           )
         ).rows[0];

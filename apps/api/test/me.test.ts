@@ -43,7 +43,12 @@ describe('me', () => {
   it('starts with 10,000 coins and no name, and never sends the email back', async () => {
     const { accessToken, user } = await signIn(app);
     const res = await call(accessToken, 'GET', '/me');
-    expect(res.json()).toEqual({ ...user, username: null, avatarColor: 'violet', coins: 10000 });
+    expect(res.json()).toEqual({
+      ...user,
+      username: null,
+      avatarColor: 'violet',
+      coins: 10_000_000,
+    });
   });
 
   it('saves the setup screen, with the version of the Terms', async () => {

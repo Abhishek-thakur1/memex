@@ -1,12 +1,12 @@
 import type { Me } from '@memex/shared';
 
-// Coins are rounded in SQL. The number is only for showing.
-export const USER_COLUMNS = 'id, username, avatar_color, round(coins, 2)::float8 as coins';
+export const USER_COLUMNS = 'id, username, avatar_color, coins';
 
 export type UserRow = {
   id: string;
   username: string | null;
   avatar_color: Me['avatarColor'];
+  /** In units of 1/1000 coin. */
   coins: number;
 };
 

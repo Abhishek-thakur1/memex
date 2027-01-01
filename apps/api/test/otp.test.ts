@@ -117,7 +117,7 @@ describe('checking a code', () => {
     const second = (await verify(lastCode())).json();
     expect(second).toMatchObject({ isNew: false, user: { id: first.user.id } });
     const { rows } = await pool.query('select coins from users');
-    expect(rows).toEqual([{ coins: '10000' }]);
+    expect(rows).toEqual([{ coins: 10_000_000 }]);
   });
 
   it('works once, even when sent twice at the same time', async () => {

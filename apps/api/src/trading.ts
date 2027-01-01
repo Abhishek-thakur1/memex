@@ -15,6 +15,7 @@ import { unauthenticated } from './auth/tokens.js';
 import { pool, transaction } from './db.js';
 import { AppError } from './errors.js';
 import { pct, unavailable } from './market.js';
+import { rankTrader } from './ranking.js';
 
 const PAGE = 30;
 
@@ -170,7 +171,7 @@ export async function placeTrade(userId: string, order: TradeOrder): Promise<Tra
     sharesHeld: row.held,
     change24h: pct(priceAt(row.supply), row.open),
     holders: row.holders,
-    rankToday: null,
+    rankToday: await rankTrader(userId),
   });
 }
 

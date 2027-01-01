@@ -14,7 +14,7 @@ const GRACE = '30 seconds';
 // A refresh token is 256 random bits, so a plain hash is enough: there is nothing to guess.
 const hash = (token: string): Buffer => createHash('sha256').update(token).digest();
 
-const accessToken = (userId: string): Promise<string> =>
+export const accessToken = (userId: string): Promise<string> =>
   new SignJWT()
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(userId)
@@ -125,6 +125,11 @@ export async function authenticate(request: FastifyRequest): Promise<void> {
   } catch {
     throw unauthenticated();
   }
+}
+
+/** For public routes that add something for you. A token that is sent must still be good. */
+export async function authenticateIfSignedIn(request: FastifyRequest): Promise<void> {
+  if (request.headers.authorization !== undefined) await authenticate(request);
 }
 
 declare module 'fastify' {

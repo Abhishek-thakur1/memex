@@ -5,6 +5,7 @@ import { AppError } from './errors.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 import { meRoutes } from './routes/me.js';
+import { memeRoutes } from './routes/memes.js';
 import { staticRoutes } from './routes/static.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
@@ -47,6 +48,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(healthRoutes, { prefix: '/v1' });
   await app.register(authRoutes, { prefix: '/v1' });
   await app.register(meRoutes, { prefix: '/v1' });
+  await app.register(memeRoutes, { prefix: '/v1' });
   await app.register(staticRoutes, { prefix: '/v1' });
   return app;
 }

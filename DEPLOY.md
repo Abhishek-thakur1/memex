@@ -75,13 +75,44 @@ cd memex && git pull && docker compose --profile prod up -d --build
 docker compose --profile prod up -d --force-recreate caddy    # only if the Caddyfile changed
 ```
 
-## Backups (set up before the closed test)
+## Backups
 
-Daily `pg_dump` to S3 with 14-day retention arrives in brick 5. The database already holds
-real accounts, so until then take a copy by hand before each update:
+`scripts/backup.sh` saves the database to `~/backups` and keeps the last 7 days. Set it to run daily
+at 3:30 AM IST (the server's clock is UTC, so cron says 22:00). Running this again is safe:
 
 ```bash
-docker compose exec -T postgres pg_dump -U memex memex | gzip > ~/memex-$(date +%F).sql.gz
+mkdir -p ~/backups
+(crontab -l 2>/dev/null | grep -v memex/scripts/backup.sh
+ echo '0 22 * * * bash $HOME/memex/scripts/backup.sh >> $HOME/backups/backup.log 2>&1') | crontab -
+crontab -l                            # shows the line
+bash ~/memex/scripts/backup.sh        # take one now, and before each update
+```
+
+Look at `~/backups/backup.log` now and then. These copies are on the same disk as the database, so
+they don't survive losing the server: daily copies to S3 arrive in brick 5.
+
+### Restore
+
+Load the backup into a new database first. This changes nothing for users, so it's also how to
+check that a backup works:
+
+```bash
+cd ~/memex && ls ~/backups
+docker compose exec -T postgres createdb -U memex memex_restored
+gunzip -c ~/backups/memex-<DATE>.sql.gz | docker compose exec -T postgres psql -U memex -d memex_restored -q -v ON_ERROR_STOP=1 > /dev/null
+docker compose exec -T postgres psql -U memex -d memex_restored -c 'select count(*) from users'
+```
+
+Only checking? Remove it again: `docker compose exec -T postgres dropdb -U memex memex_restored`
+
+To really go back to it, swap the two. Everything since the backup is gone from the app, but stays in
+`memex_old` until you drop it:
+
+```bash
+docker compose stop api worker
+docker compose exec -T postgres psql -U memex -d postgres -v ON_ERROR_STOP=1 \
+  -c 'alter database memex rename to memex_old' -c 'alter database memex_restored rename to memex'
+docker compose start api worker
 ```
 
 ## Cost

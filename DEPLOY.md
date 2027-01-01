@@ -5,8 +5,9 @@ Goal: `https://api.yourdomain.com/v1/health` returns `"status":"ok"` from your p
 ## 1. Launch the server (AWS console, region **ap-south-1 Mumbai**)
 
 1. EC2 → Launch instance
-   - Name `memex-prod`, image **Ubuntu Server 24.04 LTS (arm64)**
-   - Type **t4g.small** (2 GB RAM; fine for thousands of users)
+   - Name `memex-prod`, image **Ubuntu Server 24.04 LTS, 64-bit (x86)**
+   - Type **t3.small** (2 GB RAM; fine for thousands of users). The ARM **t4g.small** is a little
+     cheaper, but had no capacity in Mumbai when we launched. It also works, with the arm64 image.
    - Key pair: create one, download the `.pem`
    - Storage: 20 GB gp3
    - Security group: allow **SSH 22 from My IP only**, **HTTP 80** and **HTTPS 443** from anywhere
@@ -117,5 +118,5 @@ docker compose start api worker
 
 ## Cost
 
-t4g.small ≈ US$12–15 a month on demand, plus a few cents for the Elastic IP while attached.
-New AWS accounts may get free-tier credits; check the Billing page and set a **budget alert at US$20**.
+t3.small ≈ US$16 a month on demand, plus about US$4 for the public IP address and US$2 for storage.
+New AWS accounts may get free-tier credits; check the Billing page and set a **budget alert at US$30**.

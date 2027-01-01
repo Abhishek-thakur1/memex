@@ -10,6 +10,12 @@ const app = await buildApp();
 const request = (email = EMAIL, ip?: string) => post(app, '/auth/otp/request', { email }, ip);
 const verify = (code: string, email = EMAIL) => post(app, '/auth/otp/verify', { email, code });
 
+/** Ends the 30 second wait for everyone, and leaves the hourly limits alone. */
+const skipWait = async () => {
+  const keys = await redis.keys('limit:otp:soon:*');
+  if (keys.length) await redis.del(keys);
+};
+
 beforeEach(() => void vi.mocked(sendCode).mockClear());
 
 describe('asking for a code', () => {
@@ -40,11 +46,13 @@ describe('asking for a code', () => {
     });
   });
 
-  it('cancels the code and allows another try when the email cannot be sent', async () => {
+  it('cancels the code but keeps the 30 second wait when the email cannot be sent', async () => {
     vi.mocked(sendCode).mockRejectedValueOnce(new Error('550 trader@example.com'));
     const res = await request();
     expect([res.statusCode, res.json().error.code]).toEqual([503, 'MAIL_FAILED']);
     expect((await verify(lastCode())).json().error.code).toBe('CODE_EXPIRED');
+    expect((await request()).statusCode).toBe(429);
+    await skipWait();
     expect((await request()).statusCode).toBe(200);
   });
 });
@@ -59,15 +67,35 @@ describe('rate limits', () => {
   });
 
   it('allows five codes per email every hour', async () => {
-    const skipWait = async () => {
-      const keys = await redis.keys('limit:otp:soon:*');
-      if (keys.length) await redis.del(keys);
-    };
     for (let i = 0; i < 5; i++) {
       expect((await request(EMAIL, `10.0.1.${i}`)).statusCode).toBe(200);
       await skipWait();
     }
     expect((await request(EMAIL, '10.0.1.9')).statusCode).toBe(429);
+  });
+
+  it('does not count emails that failed to send towards the hour', async () => {
+    const hourly = async () => {
+      const keys = (await redis.keys('limit:otp:*')).filter((k) => !k.includes(':soon:'));
+      return Promise.all(keys.sort().map(async (k) => [await redis.get(k), await redis.ttl(k)]));
+    };
+    await request();
+    await skipWait();
+    for (let i = 0; i < 6; i++) {
+      vi.mocked(sendCode).mockRejectedValueOnce(new Error('421 try later'));
+      expect((await request()).statusCode).toBe(503);
+      await skipWait();
+    }
+    // One for the email and one for the IP address: only the first request counts, and both still end.
+    const left = await hourly();
+    expect(left.map(([count]) => count)).toEqual(['1', '1']);
+    for (const [, ttl] of left) expect(ttl).toBeGreaterThan(0);
+
+    for (let i = 0; i < 4; i++) {
+      expect((await request()).statusCode).toBe(200);
+      await skipWait();
+    }
+    expect((await request()).statusCode).toBe(429);
   });
 
   it('allows 100 codes per IP address every hour', async () => {

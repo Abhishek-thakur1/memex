@@ -24,4 +24,11 @@ export async function limit(key: string, max: number, seconds: number): Promise<
   );
 }
 
+// Keeps the expiry, and never creates a key: the hour may have ended in the meantime.
+const GIVE_BACK = `
+if tonumber(redis.call('GET', KEYS[1]) or '0') > 0 then redis.call('DECR', KEYS[1]) end`;
+
+/** Takes back one use of `key`, for something that was counted but then failed. */
+export const giveBack = (key: string): Promise<unknown> => redis.eval(GIVE_BACK, 1, `limit:${key}`);
+
 export const clearLimit = (key: string): Promise<number> => redis.del(`limit:${key}`);

@@ -3,7 +3,7 @@ import type { FastifyBaseLogger } from 'fastify';
 import { pool } from '../db.js';
 import { env } from '../env.js';
 import { AppError } from '../errors.js';
-import { clearLimit, limit } from '../limits.js';
+import { clearLimit, giveBack, limit } from '../limits.js';
 import { sendCode } from '../mail.js';
 
 export const RESEND_SECONDS = 30;
@@ -52,8 +52,13 @@ export async function requestCode(
     const { code: reason, responseCode } = error as { code?: string; responseCode?: number };
     log.error({ reason, responseCode }, 'could not send a sign-in code');
     await pool.query('delete from otp_codes where email = $1', [email]);
-    await clearLimit(`otp:soon:${who}`);
-    throw new AppError(503, 'MAIL_FAILED', 'We couldn’t send the email. Try again in a moment.');
+    // Our failure, so it doesn't use up their hour. The 30 seconds stay, so retries can't flood SES.
+    await Promise.all([giveBack(`otp:ip:${ip}`), giveBack(`otp:hour:${who}`)]);
+    throw new AppError(
+      503,
+      'MAIL_FAILED',
+      `We couldn’t send the email. Try again in ${RESEND_SECONDS} seconds.`,
+    );
   }
 }
 

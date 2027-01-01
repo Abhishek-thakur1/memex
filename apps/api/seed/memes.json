@@ -1,0 +1,242 @@
+[
+  {
+    "slug": "bought-the-dip",
+    "title": "I bought the dip. It kept dipping",
+    "top": "I bought the dip.",
+    "text": "It kept dipping.",
+    "palette": "violet",
+    "art": "down"
+  },
+  {
+    "slug": "long-term-investor",
+    "title": "Long-term investor since this morning’s loss",
+    "top": "Long-term investor",
+    "text": "since this morning’s loss",
+    "palette": "rose",
+    "art": "down"
+  },
+  {
+    "slug": "diversified",
+    "title": "Diversified: I lose in every sector",
+    "top": "My portfolio is diversified.",
+    "text": "I lose in every sector.",
+    "palette": "ocean",
+    "art": "blocks"
+  },
+  {
+    "slug": "sold-too-early",
+    "title": "I sold. That’s why it went up",
+    "top": "You’re welcome, everyone.",
+    "text": "I sold. That’s why it went up.",
+    "palette": "mint",
+    "art": "up"
+  },
+  {
+    "slug": "research-done",
+    "title": "My research: the line looked friendly",
+    "top": "“Did you do your research?”",
+    "text": "The line looked friendly.",
+    "palette": "sun",
+    "art": "up"
+  },
+  {
+    "slug": "checking-again",
+    "title": "Checking the price won’t change it. Checking again",
+    "top": "Checking it won’t change it.",
+    "text": "Checking again.",
+    "palette": "night",
+    "art": "rings"
+  },
+  {
+    "slug": "paper-hands-club",
+    "title": "Diamond hands until 2% red",
+    "top": "Diamond hands",
+    "text": "until it’s 2% red",
+    "palette": "ocean",
+    "art": "down"
+  },
+  {
+    "slug": "virtual-coins-real-tears",
+    "title": "Virtual coins, real tears",
+    "top": "Virtual coins.",
+    "text": "Real tears.",
+    "palette": "violet",
+    "art": "dots"
+  },
+  {
+    "slug": "meeting-email",
+    "title": "This meeting survived three emails",
+    "top": "It could have been an email.",
+    "text": "It was. Three times.",
+    "palette": "sun",
+    "art": "blocks"
+  },
+  {
+    "slug": "quick-call",
+    "title": "“Quick call?” A horror story in two words",
+    "top": "A horror story in two words:",
+    "text": "“Quick call?”",
+    "palette": "night",
+    "art": "rings"
+  },
+  {
+    "slug": "works-on-my-machine",
+    "title": "Works on my machine. We’re shipping my machine",
+    "top": "It works on my machine.",
+    "text": "So we’re shipping my machine.",
+    "palette": "mint",
+    "art": "blocks"
+  },
+  {
+    "slug": "friday-deploy",
+    "title": "Small change, Friday, 5:58 PM",
+    "top": "“It’s just a small change.”",
+    "text": "Friday, 5:58 PM",
+    "palette": "rose",
+    "art": "dots"
+  },
+  {
+    "slug": "todo-since",
+    "title": "// TODO: fix this properly (written 4 years ago)",
+    "top": "// TODO: fix this properly",
+    "text": "Written 4 years ago. By me.",
+    "palette": "night",
+    "art": "blocks"
+  },
+  {
+    "slug": "camera-off",
+    "title": "Camera off, career on",
+    "top": "Camera off.",
+    "text": "Blanket on. Career on.",
+    "palette": "ocean",
+    "art": "wave"
+  },
+  {
+    "slug": "circle-back",
+    "title": "Let’s circle back until we both forget",
+    "top": "Let’s circle back",
+    "text": "until we both forget",
+    "palette": "violet",
+    "art": "rings"
+  },
+  {
+    "slug": "monday-loading",
+    "title": "Monday me is still installing updates",
+    "top": "Monday me:",
+    "text": "Installing update 1 of 97",
+    "palette": "sun",
+    "art": "dots"
+  },
+  {
+    "slug": "notice-period-glow",
+    "title": "Nobody glows like a person on notice period",
+    "top": "Skincare can’t compete with",
+    "text": "a notice period",
+    "palette": "mint",
+    "art": "rings"
+  },
+  {
+    "slug": "salary-visit",
+    "title": "My salary came, saw and left",
+    "top": "My salary:",
+    "text": "came, saw, left.",
+    "palette": "rose",
+    "art": "down"
+  },
+  {
+    "slug": "attendance-74",
+    "title": "74.9% attendance and a dream",
+    "top": "All I have is",
+    "text": "74.9% attendance and a dream",
+    "palette": "sun",
+    "art": "up"
+  },
+  {
+    "slug": "group-project",
+    "title": "Group project: one worker, four names",
+    "top": "Group project:",
+    "text": "1 worker, 4 names, 6 fonts",
+    "palette": "violet",
+    "art": "blocks"
+  },
+  {
+    "slug": "syllabus-reveal",
+    "title": "Meeting the syllabus the night before",
+    "top": "11:48 PM, night before the exam",
+    "text": "“Oh, so this is the syllabus.”",
+    "palette": "night",
+    "art": "dots"
+  },
+  {
+    "slug": "last-bench-wifi",
+    "title": "Chose the last bench for the Wi-Fi",
+    "top": "Not a backbencher.",
+    "text": "The Wi-Fi is better here.",
+    "palette": "ocean",
+    "art": "rings"
+  },
+  {
+    "slug": "hostel-food",
+    "title": "Mess menu: yellow, but hotter",
+    "top": "Tonight’s mess menu:",
+    "text": "Yellow. Same as yesterday.",
+    "palette": "sun",
+    "art": "wave"
+  },
+  {
+    "slug": "five-more-minutes",
+    "title": "Five more minutes, said at 7. It’s 10:40",
+    "top": "“Five more minutes.”",
+    "text": "That was at 7. It’s 10:40.",
+    "palette": "rose",
+    "art": "wave"
+  },
+  {
+    "slug": "typing-dots",
+    "title": "Typed for six minutes. Sent “ok”",
+    "top": "typing… for six minutes",
+    "text": "“ok”",
+    "palette": "mint",
+    "art": "dots"
+  },
+  {
+    "slug": "forty-tabs",
+    "title": "47 open tabs and one of them is singing",
+    "top": "47 tabs open.",
+    "text": "One of them is singing.",
+    "palette": "ocean",
+    "art": "blocks"
+  },
+  {
+    "slug": "password-old",
+    "title": "New password can’t be the old one you forgot",
+    "top": "“Can’t reuse your old password.”",
+    "text": "So I did know it.",
+    "palette": "violet",
+    "art": "rings"
+  },
+  {
+    "slug": "one-percent-battery",
+    "title": "1% battery has better stamina than me",
+    "top": "1% battery",
+    "text": "Still more stamina than me.",
+    "palette": "rose",
+    "art": "down"
+  },
+  {
+    "slug": "screen-time-report",
+    "title": "Weekly screen time: yes",
+    "top": "Your weekly screen time:",
+    "text": "Yes.",
+    "palette": "night",
+    "art": "up"
+  },
+  {
+    "slug": "chai-break",
+    "title": "The chai break had a work break",
+    "top": "Today’s schedule:",
+    "text": "Chai. Short work break. Chai.",
+    "palette": "mint",
+    "art": "wave"
+  }
+]

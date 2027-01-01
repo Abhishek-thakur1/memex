@@ -177,3 +177,12 @@ describe('Play review login', () => {
     expect((await verify('424242', REVIEWER)).statusCode).toBe(429);
   });
 });
+
+it('never signs anyone in to the house account', async () => {
+  const house = 'house@memex.invalid';
+  await pool.query("insert into users (email, username, is_house) values ($1, 'memex', true)", [
+    house,
+  ]);
+  await request(house);
+  expect((await verify(lastCode(), house)).statusCode).toBe(403);
+});

@@ -23,6 +23,7 @@ COPY --from=build /app/packages/shared/dist packages/shared/dist
 COPY --from=build /app/apps/api/package.json apps/api/
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY apps/api/migrations apps/api/migrations
+COPY apps/api/seed apps/api/seed
 WORKDIR /app/apps/api
 USER node
 EXPOSE 3000
